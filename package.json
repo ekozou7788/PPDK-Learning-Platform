@@ -1,0 +1,27 @@
+{
+  "name": "ppdk-assignment2",
+  "version": "1.0.0",
+  "description": "CSE341W Assignment 2 Group 2- A quality-driven web-based learning platform for children with special needs at PPDK USM.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node backend/server.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ekozou7788/PPDK-Learning-Platform.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/ekozou7788/PPDK-Learning-Platform/issues"
+  },
+  "homepage": "https://github.com/ekozou7788/PPDK-Learning-Platform#readme",
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "mysql2": "^3.27.0"
+  }
+}
