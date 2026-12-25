@@ -1,0 +1,23 @@
+/* Shared design colours */
+:root {
+    --color-primary: #3e6680;
+    --color-primary-dark: #29485d;
+
+    --color-background: #eaf0f3;
+    --color-surface: #fffef9;
+    --color-soft-blue: #dfeaf2;
+
+    --color-text: #29485d;
+    --color-text-secondary: #536879;
+    --color-border: #829ead;
+
+    --color-reward: #f2deab;
+
+    --color-success-background: #e2ede4;
+    --color-success-text: #355f43;
+
+    --color-warning-background: #faf0d8;
+    --color-warning-text: #71521e;
+
+    --color-white: #ffffff;
+}
