@@ -58,7 +58,12 @@ app.get('/api/health/db', async (req, res) => {
 app.use(express.static(path.join(__dirname, '../frontend')));
 
 
-// Start the server
-app.listen(PORT, '127.0.0.1', () => {
-    console.log(`Server running at http://localhost:${PORT}`);
-});
+// Start the server when running this file directly
+if (require.main === module) {
+    app.listen(PORT, '127.0.0.1', () => {
+        console.log(`Server running at http://localhost:${PORT}`);
+    });
+}
+
+// Export the application for integration testing
+module.exports = app;
