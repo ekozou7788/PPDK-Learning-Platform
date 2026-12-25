@@ -158,3 +158,6 @@ vite.config.ts.timestamp-*
 
 # WebStorm IDE settings
 .idea/
+
+# Environment variables
+.env
