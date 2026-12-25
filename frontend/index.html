@@ -2,12 +2,117 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
-    <title>PPDK Learning Platform</title>
+
+    <title>Login | PPDK Learning Platform</title>
+
+    <link rel="stylesheet" href="/shared/theme.css">
+    <link rel="stylesheet" href="/login.css">
+
+    <script src="/shared/api-client.js" defer></script>
+    <script src="/login.js" defer></script>
 </head>
+
 <body>
-<h1>PPDK Learning Platform</h1>
-<p>Welcome to the digital learning platform.</p>
+
+<main class="login-card">
+
+    <!-- Simple smiling book logo -->
+    <div class="brand-logo" aria-hidden="true">
+        <div class="book-page book-left"></div>
+        <div class="book-page book-right"></div>
+        <div class="book-smile"></div>
+    </div>
+
+    <header class="page-heading">
+        <h1>PPDK Learning Platform</h1>
+        <p>Let's learn together!</p>
+    </header>
+
+    <form id="loginForm">
+
+        <!-- User role selection -->
+        <fieldset>
+
+            <legend>I am a:</legend>
+
+            <div class="role-options">
+
+                <label class="role-option">
+
+                    <input type="radio"
+                           name="role"
+                           value="child"
+                           checked>
+
+                    <span class="role-icon"
+                          aria-hidden="true">😊</span>
+
+                    <span>Child</span>
+
+                </label>
+
+                <label class="role-option">
+
+                    <input type="radio"
+                           name="role"
+                           value="teacher">
+
+                    <span class="role-icon"
+                          aria-hidden="true">🎓</span>
+
+                    <span>Teacher</span>
+
+                </label>
+
+            </div>
+
+        </fieldset>
+
+        <!-- Username -->
+        <div class="form-group">
+
+            <label for="username">Username</label>
+
+            <input type="text"
+                   id="username"
+                   name="username"
+                   placeholder="Enter your username"
+                   autocomplete="username"
+                   maxlength="50"
+                   required>
+
+        </div>
+
+        <!-- Password -->
+        <div class="form-group">
+
+            <label for="password">Password</label>
+
+            <input type="password"
+                   id="password"
+                   name="password"
+                   placeholder="Enter your password"
+                   autocomplete="current-password"
+                   maxlength="128"
+                   required>
+
+        </div>
+
+        <!-- Friendly feedback -->
+        <p id="errorMessage"
+           class="error-message"
+           role="alert"></p>
+
+        <button type="submit" id="loginButton">
+            Log In
+        </button>
+
+    </form>
+
+</main>
+
 </body>
 </html>
