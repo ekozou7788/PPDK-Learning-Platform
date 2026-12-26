@@ -244,3 +244,86 @@ test('should return the correct learning history and summary', async () => {
     assert.ok(summary.accuracy >= 0);
     assert.ok(summary.accuracy <= 100);
 });
+
+// Test 11: Calculate rewards when all answers are incorrect
+test('should award zero points when all answers are incorrect', async () => {
+    const submission = createSubmission();
+
+    submission.answers[0].selected_option_id = 1;
+    submission.answers[1].selected_option_id = 4;
+    submission.answers[2].selected_option_id = 7;
+
+    const result = await progressService.submitResult(
+        2,
+        submission
+    );
+
+    assert.equal(result.correct_answers, 0);
+    assert.equal(result.accuracy, 0);
+    assert.equal(result.points, 0);
+});
+
+// Test 12: Verify that repeated submissions do not duplicate records
+test('should store only one result and one reward for the same attempt', async () => {
+    const submission = createSubmission();
+
+    const result = await progressService.submitResult(
+        2,
+        submission
+    );
+
+    await progressService.submitResult(
+        2,
+        submission
+    );
+
+    const [resultRows] = await pool.execute(
+        `SELECT COUNT(*) AS record_count
+         FROM activity_results
+         WHERE attempt_token = ?`,
+        [submission.attempt_token]
+    );
+
+    const [answerRows] = await pool.execute(
+        `SELECT COUNT(*) AS record_count
+         FROM activity_answers
+         WHERE result_id = ?`,
+        [result.result_id]
+    );
+
+    const [rewardRows] = await pool.execute(
+        `SELECT
+            COUNT(*) AS record_count,
+            COALESCE(SUM(points), 0) AS total_points
+         FROM rewards
+         WHERE result_id = ?`,
+        [result.result_id]
+    );
+
+    assert.equal(Number(resultRows[0].record_count), 1);
+    assert.equal(Number(answerRows[0].record_count), 3);
+    assert.equal(Number(rewardRows[0].record_count), 1);
+    assert.equal(Number(rewardRows[0].total_points), 30);
+});
+
+// Test 13: Reject questions belonging to another activity
+test('should reject unrelated questions without saving a result', async () => {
+    const submission = createSubmission();
+
+    submission.answers[0] = {
+        question_id: 4,
+        selected_option_id: 10
+    };
+
+    await assert.rejects(
+        () => progressService.submitResult(2, submission),
+        { status: 400 }
+    );
+
+    const saved =
+        await progressRepository.findByAttemptToken(
+            submission.attempt_token
+        );
+
+    assert.equal(saved, null);
+});
