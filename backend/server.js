@@ -4,6 +4,8 @@ const pool = require('./data-access/connection');
 const session = require('express-session');
 const authRoutes = require('./api/authRoutes');
 const activityRoutes = require('./api/activityRoutes');
+const progressRoutes = require('./api/progressRoutes');
+const rewardRoutes = require('./api/rewardRoutes');
 const app = express();
 const PORT = 3000;
 
@@ -31,6 +33,8 @@ app.use(session({
 // Register authentication API routes
 app.use('/api/auth', authRoutes);
 app.use('/api/activities', activityRoutes);
+app.use('/api/progress', progressRoutes);
+app.use('/api/rewards', rewardRoutes);
 
 // Health check API
 app.get('/api/health', (req, res) => {
