@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Learning Report | PPDK Learning</title>
+
+    <link rel="stylesheet" href="/shared/theme.css">
+    <link rel="stylesheet" href="teacher.css">
+    <link rel="stylesheet" href="report.css">
+
+    <script src="/shared/api-client.js" defer></script>
+    <script src="report.js" defer></script>
+</head>
+
+<body>
+
+<header class="teacher-header">
+
+    <div class="header-content">
+
+        <div class="brand">
+
+            <span class="brand-icon"
+                  aria-hidden="true">📖</span>
+
+            <span>PPDK Learning</span>
+
+        </div>
+
+        <a href="/teacher/dashboard.html"
+           class="secondary-button">
+
+            Back to dashboard
+
+        </a>
+
+    </div>
+
+</header>
+
+<main class="teacher-main">
+
+    <p id="pageStatus"
+       class="page-status"
+       role="status"
+       aria-live="polite">
+
+        Loading learning report...
+
+    </p>
+
+    <button id="retryButton"
+            class="primary-button"
+            type="button"
+            hidden>
+
+        Try again
+
+    </button>
+
+    <div id="reportContent" hidden>
+
+        <section class="report-heading">
+
+            <div>
+
+                <p class="report-label">
+                    PPDK Learning Platform
+                </p>
+
+                <h1 id="reportTitle">
+                    Learning Report
+                </h1>
+
+                <p id="reportSubtitle"></p>
+
+                <p id="reportDate"
+                   class="report-date">
+                </p>
+
+            </div>
+
+            <button id="printButton"
+                    class="primary-button"
+                    type="button">
+
+                Print report
+
+            </button>
+
+        </section>
+
+        <section class="report-section"
+                 aria-labelledby="summaryTitle">
+
+            <h2 id="summaryTitle">
+                Learning Summary
+            </h2>
+
+            <div id="summaryGrid"
+                 class="stats-grid">
+            </div>
+
+        </section>
+
+        <section id="categorySection"
+                 class="report-section"
+                 aria-labelledby="categoryTitle"
+                 hidden>
+
+            <h2 id="categoryTitle">
+                Performance by Category
+            </h2>
+
+            <div id="categoryList"
+                 class="category-grid">
+            </div>
+
+        </section>
+
+        <section class="report-section"
+                 aria-labelledby="detailsTitle">
+
+            <h2 id="detailsTitle">
+                Learning Details
+            </h2>
+
+            <p id="emptyMessage"
+               class="empty-message"
+               hidden>
+            </p>
+
+            <div id="tableContainer"
+                 class="table-container">
+
+                <table class="report-table">
+
+                    <caption id="tableCaption">
+                        Learning records
+                    </caption>
+
+                    <thead id="tableHead"></thead>
+
+                    <tbody id="tableBody"></tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </div>
+
+</main>
+
+</body>
+</html>

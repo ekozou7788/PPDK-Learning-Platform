@@ -6,37 +6,209 @@
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
-    <title>Teacher Dashboard</title>
+    <title>Teacher Dashboard | PPDK Learning</title>
 
     <link rel="stylesheet" href="/shared/theme.css">
-    <link rel="stylesheet" href="/login.css">
+    <link rel="stylesheet" href="teacher.css">
+    <link rel="stylesheet" href="report.css">
 
     <script src="/shared/api-client.js" defer></script>
-    <script src="/shared/auth-preview.js" defer></script>
+    <script src="dashboard.js" defer></script>
 </head>
 
-<body data-role="teacher">
+<body>
 
-<main class="login-card">
+<header class="teacher-header">
 
-    <p id="pageStatus" role="status">
-        Checking login...
-    </p>
+    <div class="header-content">
 
-    <section id="pageContent" hidden>
+        <div class="brand">
 
-        <div class="page-heading">
-            <h1>Teacher Dashboard</h1>
-            <p>Welcome, <span id="userName"></span>!</p>
+            <span class="brand-icon"
+                  aria-hidden="true">📖</span>
+
+            <span>PPDK Learning</span>
+
         </div>
 
-        <p>Student progress will be available here.</p>
-
-        <button id="logoutButton">
-            Log Out
+        <button id="logoutButton"
+                class="secondary-button"
+                type="button"
+                disabled>
+            Log out
         </button>
 
+    </div>
+
+</header>
+
+<main class="teacher-main">
+
+    <section class="welcome-section">
+
+        <div>
+
+            <h1 id="welcomeName">Teacher Dashboard</h1>
+
+            <p>
+                Monitor your students' learning progress.
+            </p>
+
+        </div>
+
+        <span class="welcome-icon"
+              aria-hidden="true">☀️</span>
+
     </section>
+
+    <p id="pageStatus"
+       class="page-status"
+       role="status"
+       aria-live="polite">
+
+        Loading dashboard...
+
+    </p>
+
+    <button id="retryButton"
+            class="primary-button"
+            type="button"
+            hidden>
+
+        Try again
+
+    </button>
+
+    <div id="dashboardContent" hidden>
+
+        <section class="overview-section"
+                 aria-labelledby="overviewTitle">
+
+            <div class="section-heading">
+
+                <h2 id="overviewTitle">
+                    Learning Overview
+                </h2>
+
+                <div class="dashboard-actions">
+
+                    <button id="refreshButton"
+                            class="secondary-button"
+                            type="button">
+
+                        Refresh data
+
+                    </button>
+
+                    <a href="/teacher/report.html"
+                       class="primary-button">
+
+                        View overall report
+
+                    </a>
+
+                </div>
+
+            </div>
+
+            <div class="stats-grid">
+
+                <article class="stat-card">
+
+                    <span class="stat-icon"
+                          aria-hidden="true">👥</span>
+
+                    <h3>Total Students</h3>
+
+                    <p id="totalStudents"
+                       class="stat-value">0</p>
+
+                </article>
+
+                <article class="stat-card">
+
+                    <span class="stat-icon"
+                          aria-hidden="true">🌱</span>
+
+                    <h3>Active Students</h3>
+
+                    <p id="activeStudents"
+                       class="stat-value">0</p>
+
+                </article>
+
+                <article class="stat-card">
+
+                    <span class="stat-icon"
+                          aria-hidden="true">📚</span>
+
+                    <h3>Learning Attempts</h3>
+
+                    <p id="totalAttempts"
+                       class="stat-value">0</p>
+
+                </article>
+
+                <article class="stat-card">
+
+                    <span class="stat-icon"
+                          aria-hidden="true">✏️</span>
+
+                    <h3>Total Questions</h3>
+
+                    <p id="totalQuestions"
+                       class="stat-value">0</p>
+
+                </article>
+
+                <article class="stat-card">
+
+                    <span class="stat-icon"
+                          aria-hidden="true">🎯</span>
+
+                    <h3>Overall Accuracy</h3>
+
+                    <p id="overallAccuracy"
+                       class="stat-value">0%</p>
+
+                </article>
+
+                <article class="stat-card reward-card">
+
+                    <span class="stat-icon"
+                          aria-hidden="true">⭐</span>
+
+                    <h3>Reward Points</h3>
+
+                    <p id="totalPoints"
+                       class="stat-value">0</p>
+
+                </article>
+
+            </div>
+
+        </section>
+
+        <section class="students-section"
+                 aria-labelledby="studentsTitle">
+
+            <div class="section-heading">
+
+                <h2 id="studentsTitle">
+                    My Students
+                </h2>
+
+                <p id="studentCount"></p>
+
+            </div>
+
+            <div id="studentList"
+                 class="student-grid">
+            </div>
+
+        </section>
+
+    </div>
 
 </main>
 

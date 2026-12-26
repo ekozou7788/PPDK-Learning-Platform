@@ -1,0 +1,299 @@
+/* Learning report heading */
+
+.report-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+
+    gap: 20px;
+
+    padding: 26px;
+
+    background-color: var(--teacher-card);
+    border: 1px solid var(--teacher-border);
+    border-radius: 16px;
+}
+
+.report-heading h1 {
+    margin: 8px 0;
+
+    font-size: clamp(24px, 4vw, 32px);
+}
+
+.report-heading p {
+    margin: 4px 0;
+}
+
+.report-label,
+.report-date {
+    color: var(--teacher-muted);
+    font-size: 14px;
+}
+
+.report-label {
+    font-weight: bold;
+}
+
+.report-section {
+    margin-top: 30px;
+}
+
+.report-section h2 {
+    font-size: 23px;
+    margin: 0 0 16px;
+}
+
+/* Category performance cards */
+
+.category-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.category-card {
+    padding: 22px;
+
+    background-color: var(--teacher-card);
+    border: 1px solid var(--teacher-border);
+    border-radius: 14px;
+}
+
+.category-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.category-heading h3 {
+    margin: 0;
+    font-size: 18px;
+}
+
+.category-accuracy {
+    margin: 0;
+
+    font-size: 22px;
+    font-weight: bold;
+}
+
+.category-details {
+    margin: 12px 0 0;
+
+    color: var(--teacher-muted);
+    font-size: 14px;
+}
+
+/* Report table */
+
+.table-container {
+    overflow-x: auto;
+
+    background-color: var(--teacher-card);
+    border: 1px solid var(--teacher-border);
+    border-radius: 14px;
+}
+
+.report-table {
+    border-collapse: collapse;
+    width: 100%;
+
+    font-size: 14px;
+}
+
+.report-table caption {
+    padding: 14px;
+
+    text-align: left;
+    color: var(--teacher-muted);
+}
+
+.report-table th {
+    text-align: left;
+
+    background-color: var(--teacher-soft-blue);
+    color: var(--teacher-text);
+
+    padding: 14px 12px;
+}
+
+.report-table td {
+    padding: 14px 12px;
+
+    border-bottom: 1px solid var(--teacher-border);
+
+    vertical-align: top;
+}
+
+.report-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.report-table tbody tr:hover {
+    background-color: #F2F6F8;
+}
+
+.report-table a {
+    color: var(--teacher-primary);
+    font-weight: bold;
+}
+
+.report-table a:hover {
+    text-decoration: none;
+}
+
+/* Dashboard report navigation */
+
+.student-actions {
+    display: flex;
+    flex-wrap: wrap;
+
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.dashboard-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+
+    gap: 10px;
+}
+
+/* Responsive design */
+
+@media (max-width: 650px) {
+
+    .category-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .report-heading {
+        padding: 18px;
+    }
+
+    .report-heading .primary-button {
+        width: 100%;
+    }
+
+    .report-table {
+        min-width: 620px;
+    }
+
+    .report-section h2 {
+        font-size: 20px;
+    }
+}
+
+/* Printable learning report */
+
+@page {
+    size: A4;
+    margin: 15mm;
+}
+
+@media print {
+
+    body {
+        background: white;
+        color: #222;
+
+        font-size: 11pt;
+
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .teacher-header,
+    #printButton,
+    #retryButton,
+    #pageStatus,
+    .screen-only {
+        display: none !important;
+    }
+
+    .teacher-main {
+        width: 100%;
+        max-width: none;
+
+        padding: 0;
+        margin: 0;
+    }
+
+    .report-heading,
+    .stat-card,
+    .category-card {
+        background: white;
+
+        border: 1px solid #B8CBD6;
+
+        break-inside: avoid;
+        box-shadow: none;
+    }
+
+    .report-heading h1 {
+        font-size: 22pt;
+    }
+
+    .report-section h2 {
+        font-size: 16pt;
+
+        break-after: avoid;
+    }
+
+    .stats-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+
+        gap: 8px;
+    }
+
+    .stat-card {
+        padding: 10px;
+    }
+
+    .stat-value {
+        font-size: 20pt;
+    }
+
+    .category-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .table-container {
+        overflow: visible;
+
+        border-radius: 0;
+    }
+
+    .report-table {
+        width: 100%;
+        min-width: 0;
+
+        font-size: 9pt;
+        table-layout: fixed;
+
+        overflow-wrap: anywhere;
+    }
+
+    .report-table th,
+    .report-table td {
+        padding: 7px;
+    }
+
+    .report-table thead {
+        display: table-header-group;
+    }
+
+    .report-table tr {
+        break-inside: avoid;
+    }
+
+    a {
+        color: inherit;
+        text-decoration: none;
+    }
+}

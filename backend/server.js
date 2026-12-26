@@ -8,6 +8,8 @@ const progressRoutes = require('./api/progressRoutes');
 const rewardRoutes = require('./api/rewardRoutes');
 const app = express();
 const PORT = 3000;
+const teacherRoutes = require('./api/teacherRoutes');
+const reportRoutes = require('./api/reportRoutes');
 
 // Parse JSON request bodies
 app.use(express.json());
@@ -35,6 +37,8 @@ app.use('/api/auth', authRoutes);
 app.use('/api/activities', activityRoutes);
 app.use('/api/progress', progressRoutes);
 app.use('/api/rewards', rewardRoutes);
+app.use('/api/teacher', teacherRoutes);
+app.use('/api/reports', reportRoutes);
 
 // Health check API
 app.get('/api/health', (req, res) => {
