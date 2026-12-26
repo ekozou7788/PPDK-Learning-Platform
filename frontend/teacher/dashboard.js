@@ -228,6 +228,26 @@ function createStudentCard(student) {
         )
     );
 
+    // Link to the individual student learning report
+    const actions = createElement(
+        'div',
+        'student-actions'
+    );
+
+    const progressLink = createElement(
+        'a',
+        'primary-button',
+        'View progress & report'
+    );
+
+    progressLink.href =
+        '/teacher/report.html?id=' +
+        encodeURIComponent(student.child_id);
+
+    actions.appendChild(progressLink);
+
+    card.appendChild(actions);
+
     return card;
 }
 

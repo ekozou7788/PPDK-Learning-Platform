@@ -10,6 +10,7 @@
 
     <link rel="stylesheet" href="/shared/theme.css">
     <link rel="stylesheet" href="teacher.css">
+    <link rel="stylesheet" href="report.css">
 
     <script src="/shared/api-client.js" defer></script>
     <script src="dashboard.js" defer></script>
@@ -89,13 +90,24 @@
                     Learning Overview
                 </h2>
 
-                <button id="refreshButton"
-                        class="secondary-button"
-                        type="button">
+                <div class="dashboard-actions">
 
-                    Refresh data
+                    <button id="refreshButton"
+                            class="secondary-button"
+                            type="button">
 
-                </button>
+                        Refresh data
+
+                    </button>
+
+                    <a href="/teacher/report.html"
+                       class="primary-button">
+
+                        View overall report
+
+                    </a>
+
+                </div>
 
             </div>
 
