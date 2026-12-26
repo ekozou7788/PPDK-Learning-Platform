@@ -8,7 +8,7 @@ A quality-driven web-based learning platform for children with special needs at 
 
 The PPDK Learning Platform is designed to support interactive learning activities for children with special needs and help teachers monitor student learning progress.
 
-The system focuses on accessibility, usability, security, maintainability and modularity.
+The system focuses on accessibility, usability, security, maintainability, modularity, performance and reliability.
 
 The platform provides two user roles:
 
@@ -27,6 +27,7 @@ The prototype uses pre-assigned demo accounts instead of public registration.
 | Development Environment | WebStorm |
 | Version Control | Git and GitHub |
 | Testing | Node.js Test Runner |
+| Voice Feedback | Web Speech API |
 
 ## 3. Software Architecture
 
@@ -38,7 +39,7 @@ Provides the user interfaces for children and teachers using HTML, CSS and JavaS
 
 ### API Layer
 
-Receives HTTP requests from the frontend and returns JSON responses.
+Receives HTTP requests from the frontend, validates access permissions and returns JSON responses.
 
 ### Business Logic Layer
 
@@ -46,7 +47,7 @@ Handles the main system functions, including authentication, learning activities
 
 ### Data Access Layer
 
-Manages database connections and database operations.
+Manages database connections, parameterised queries and database operations.
 
 ### Database Layer
 
@@ -60,18 +61,27 @@ PPDK-Learning-Platform/
 │   ├── api/
 │   │   ├── middleware/
 │   │   │   └── authMiddleware.js
-│   │   └── authRoutes.js
+│   │   ├── authRoutes.js
+│   │   ├── activityRoutes.js
+│   │   ├── progressRoutes.js
+│   │   └── rewardRoutes.js
 │   ├── data-access/
 │   │   ├── connection.js
-│   │   └── userRepository.js
+│   │   ├── userRepository.js
+│   │   ├── activityRepository.js
+│   │   ├── progressRepository.js
+│   │   └── rewardRepository.js
 │   ├── models/
 │   ├── services/
 │   │   ├── authentication/
 │   │   │   └── authService.js
 │   │   ├── learning-activity/
+│   │   │   └── activityService.js
 │   │   ├── progress-tracking/
-│   │   ├── reporting/
+│   │   │   └── progressService.js
 │   │   ├── reward/
+│   │   │   └── rewardService.js
+│   │   ├── reporting/
 │   │   └── teacher-dashboard/
 │   └── server.js
 ├── database/
@@ -80,7 +90,16 @@ PPDK-Learning-Platform/
 ├── frontend/
 │   ├── assets/
 │   ├── child/
-│   │   └── home.html
+│   │   ├── home.html
+│   │   ├── home.css
+│   │   ├── home.js
+│   │   ├── activity.html
+│   │   ├── activity.css
+│   │   ├── activity.js
+│   │   ├── progress.html
+│   │   ├── rewards.html
+│   │   ├── records.css
+│   │   └── records.js
 │   ├── shared/
 │   │   ├── api-client.js
 │   │   ├── auth-preview.js
@@ -90,24 +109,30 @@ PPDK-Learning-Platform/
 │   ├── index.html
 │   ├── login.css
 │   └── login.js
-├── docs/
-│   └── api-spec.md
 ├── tests/
 │   ├── userRepository.test.js
 │   ├── authService.test.js
 │   ├── authMiddleware.test.js
-│   └── authApi.test.js
+│   ├── authApi.test.js
+│   ├── activityRepository.test.js
+│   ├── activityService.test.js
+│   ├── activityApi.test.js
+│   ├── progressRepository.test.js
+│   ├── progressService.test.js
+│   ├── rewardRepository.test.js
+│   └── progressRewardApi.test.js
 ├── .env.example
 ├── .gitignore
+├── api-spec.md
 ├── package.json
 ├── package-lock.json
 └── README.md
 ```
 
-The child home and learning activity pages have been implemented.
+The authentication, learning activity, progress tracking and reward modules have been implemented.
 
-The temporary teacher dashboard will be replaced during
-teacher dashboard development.
+The temporary teacher dashboard will be replaced during teacher dashboard development.
+
 ## 5. Team Responsibilities
 
 | Member | Responsibility | Main Modules |
@@ -258,7 +283,7 @@ Expected response:
 
 ```json
 {
-  "status": "ok"
+    "status": "ok"
 }
 ```
 
@@ -272,8 +297,8 @@ Expected response:
 
 ```json
 {
-  "status": "ok",
-  "database": "connected"
+    "status": "ok",
+    "database": "connected"
 }
 ```
 
@@ -301,6 +326,8 @@ Do not reuse the demo passwords for real user accounts.
 
 ### 8.1 Authentication
 
+Status: Implemented
+
 Responsible for:
 
 - Child and teacher login.
@@ -312,41 +339,57 @@ Responsible for:
 
 ### 8.2 Learning Activity
 
+Status: Implemented
+
 Responsible for:
 
 - Displaying available learning activities.
 - Presenting questions and answer options.
 - Checking answers.
-- Providing immediate visual and audio feedback.
+- Providing immediate visual feedback.
+- Providing optional audio feedback.
 - Supporting numeracy and cognitive learning activities.
 
 ### 8.3 Progress Tracking
 
+Status: Implemented
+
 Responsible for:
 
 - Recording activity completion.
-- Recording correct and incorrect answers.
-- Calculating learning results.
-- Displaying learning history and progress.
+- Recording individual submitted answers.
+- Calculating learning results on the backend.
+- Displaying learning history.
+- Displaying progress summaries.
+- Preventing duplicate learning records.
+- Supporting result submission retry.
 
 ### 8.4 Reward
+
+Status: Implemented
 
 Responsible for:
 
 - Awarding points based on correct answers.
 - Managing reward records.
 - Displaying total earned points.
+- Displaying individual reward history.
 - Preventing duplicate rewards.
 
 ### 8.5 Teacher Dashboard
+
+Status: Pending
 
 Responsible for:
 
 - Displaying assigned students.
 - Monitoring student learning progress.
-- Displaying completed activities and performance summaries.
+- Displaying completed activities.
+- Displaying performance summaries.
 
 ### 8.6 Reporting
+
+Status: Pending
 
 Responsible for:
 
@@ -354,7 +397,9 @@ Responsible for:
 - Summarising learning performance.
 - Presenting learning results to authorised teachers.
 
-## 9. Authentication API
+## 9. API Overview
+
+### 9.1 Authentication API
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
@@ -362,30 +407,145 @@ Responsible for:
 | GET | /api/auth/me | Get the current logged-in user |
 | POST | /api/auth/logout | Destroy the current session |
 
-### 9.1 Example Login Request
+Example login request:
 
 ```json
 {
-  "username": "child01",
-  "password": "1234",
-  "role": "child"
-}
-```
-
-### 9.2 Example Successful Response
-
-```json
-{
-  "user": {
-    "user_id": 2,
     "username": "child01",
-    "full_name": "Demo Child A",
+    "password": "1234",
     "role": "child"
-  }
 }
 ```
 
-### 9.3 Common HTTP Status Codes
+Example successful response:
+
+```json
+{
+    "user": {
+        "user_id": 2,
+        "username": "child01",
+        "full_name": "Demo Child A",
+        "role": "child"
+    }
+}
+```
+
+### 9.2 Learning Activity API
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | /api/activities | Get available learning activities |
+| GET | /api/activities/:id | Get activity details and questions |
+| POST | /api/activities/:id/check-answer | Check a selected answer |
+
+All learning activity endpoints require child authentication.
+
+Correct-answer flags are not included in the question response.
+
+### 9.3 Progress Tracking API
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | /api/progress/results | Submit learning results |
+| GET | /api/progress/history | Get learning history |
+| GET | /api/progress/summary | Get progress summary |
+
+Example result submission:
+
+```json
+{
+    "activity_id": 1,
+    "attempt_token": "550e8400-e29b-41d4-a716-446655440000",
+    "answers": [
+        {
+            "question_id": 1,
+            "selected_option_id": 2
+        },
+        {
+            "question_id": 2,
+            "selected_option_id": 5
+        },
+        {
+            "question_id": 3,
+            "selected_option_id": 8
+        }
+    ]
+}
+```
+
+Example successful response:
+
+```json
+{
+    "result": {
+        "result_id": 1,
+        "activity_id": 1,
+        "total_questions": 3,
+        "correct_answers": 3,
+        "accuracy": 100,
+        "points": 30,
+        "already_saved": false
+    }
+}
+```
+
+The backend validates the submitted answers and calculates the final score.
+
+The child identity is obtained from the authenticated session.
+
+Repeated submissions using the same attempt token must not create duplicate learning records.
+
+### 9.4 Reward API
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | /api/rewards | Get individual reward history |
+| GET | /api/rewards/summary | Get reward summary |
+
+Example reward summary response:
+
+```json
+{
+    "summary": {
+        "total_points": 30,
+        "total_rewards": 1
+    }
+}
+```
+
+All progress tracking and reward endpoints require child authentication.
+
+### 9.5 Teacher Dashboard API
+
+Status: Planned
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | /api/teacher/students | Get assigned students |
+| GET | /api/teacher/students/:id/progress | Get student progress |
+| GET | /api/teacher/dashboard | Get dashboard summary |
+
+### 9.6 Reporting API
+
+Status: Planned
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | /api/reports/student/:id | Get student report |
+| GET | /api/reports/summary | Get learning summary |
+
+Teacher dashboard and reporting endpoints must be restricted to authorised teachers.
+
+Teachers must only be allowed to access their assigned students.
+
+### 9.7 System Health API
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | /api/health | Check server status |
+| GET | /api/health/db | Check database connection |
+
+### 9.8 Common HTTP Status Codes
 
 | Status Code | Description |
 |-------------|-------------|
@@ -400,11 +560,11 @@ Responsible for:
 | 500 | Internal server error |
 | 503 | Service unavailable |
 
-Refer to `docs/api-spec.md` for the shared API specification and planned module endpoints.
+Refer to `api-spec.md` for the detailed API specification.
 
 ## 10. Shared Backend Resources
 
-### Database Connection
+### 10.1 Database Connection
 
 All backend modules should use:
 
@@ -414,7 +574,7 @@ backend/data-access/connection.js
 
 Do not create unnecessary separate database connections or hard-code database credentials.
 
-### Authentication Middleware
+### 10.2 Authentication Middleware
 
 The following file provides shared authentication and authorisation functions:
 
@@ -432,9 +592,19 @@ All protected API endpoints must use the appropriate authentication middleware.
 
 User identity must come from the server-side session.
 
-Teachers must only be allowed to access student records within their assigned scope.
-
 Each module owner must implement the required resource-level permission checks in addition to role checks.
+
+### 10.3 Database Transactions
+
+The progress tracking and reward modules use database transactions to maintain data consistency.
+
+The following records are saved within the same transaction:
+
+- Activity result.
+- Individual submitted answers.
+- Reward record.
+
+If any database operation fails, the transaction is rolled back to prevent incomplete learning records.
 
 ## 11. Shared Frontend Resources
 
@@ -468,7 +638,7 @@ Example POST request:
 api.post('/progress/results', data);
 ```
 
-The activity and progress endpoints must be implemented by their respective module owners.
+The shared API client handles JSON requests, responses and HTTP errors.
 
 ### 11.3 Shared Colour Theme
 
@@ -503,6 +673,21 @@ The platform uses dusty blue and warm cream as its main colours.
 
 The design aims to provide a friendly and accessible learning environment for children with special needs.
 
+### 11.5 Frontend Navigation
+
+| Role | Page | Path |
+|------|------|------|
+| All users | Login | / |
+| Child | Home | /child/home.html |
+| Child | Learning Activity | /child/activity.html?id=1 |
+| Child | Learning Progress | /child/progress.html |
+| Child | Rewards | /child/rewards.html |
+| Teacher | Dashboard | /teacher/dashboard.html |
+
+Protected pages require an authenticated session.
+
+Users attempting to access pages belonging to another role are redirected to their appropriate home page.
+
 ## 12. Database Structure
 
 The database consists of seven main tables.
@@ -516,6 +701,18 @@ The database consists of seven main tables.
 | activity_results | Stores completed activity results |
 | activity_answers | Stores individual submitted answers |
 | rewards | Stores reward points |
+
+### Database Integrity Rules
+
+- Each username must be unique.
+- Each question belongs to a learning activity.
+- Each answer option belongs to a question.
+- Each learning result belongs to a child and an activity.
+- Each attempt token must be unique.
+- Each question can only have one submitted answer per result.
+- Each learning result has one reward record.
+- Reward points cannot be negative.
+- Correct answers cannot exceed the total number of questions.
 
 Database changes must be discussed with Member 1 before modifying the shared schema.
 
@@ -533,7 +730,10 @@ The prototype aims to demonstrate the following quality attributes through imple
 - Clear instructions and simple navigation.
 - Friendly feedback messages.
 - Consistent visual design.
+- Optional voice feedback.
+- No time limit for completing learning activities.
 - Responsive layouts for tablets and mobile devices.
+- Keyboard navigation support.
 
 ### 13.2 Security
 
@@ -543,6 +743,8 @@ The prototype aims to demonstrate the following quality attributes through imple
 - Session-based authentication.
 - Role-based access control.
 - Login rate limiting.
+- Individual learning record access.
+- Server-side score and reward calculation.
 
 The current session configuration is intended for local development.
 
@@ -555,24 +757,37 @@ Production deployment requires HTTPS, secure cookie configuration and a suitable
 - Shared API client and authentication middleware.
 - Shared UI theme.
 - Clear directory structure.
+- Shared API specification.
+- Automated tests for individual modules.
 
 ### 13.4 Performance
 
-- Immediate visual and audio feedback for learning interactions.
+- Immediate visual feedback for learning interactions.
+- Optional audio feedback for learning interactions.
 - Reuse of database connections through a connection pool.
 - Separation of frontend interactions from database operations where appropriate.
 
-Performance must be measured during module and system testing.
+Final performance measurements will be conducted after all system modules have been integrated.
 
-### 13.5 Reliability and Data Integrity
+### 13.5 Reliability and Basic Fault Tolerance
 
 - Input validation.
 - Database constraints.
-- Consistent activity result and reward recording.
+- Transaction-based result and reward recording.
+- Duplicate submission prevention.
 - Error handling and clear feedback.
+- Retry support for failed result submissions.
 - Automated testing of implemented functions.
 
-These quality attributes must be supported by actual implementation and testing evidence before the final demonstration.
+If a network or server error occurs during result submission, the child can retry saving the same attempt.
+
+The attempt token prevents repeated submissions from creating duplicate learning records and rewards.
+
+The unsaved attempt is retained while the activity page remains open.
+
+Full offline learning and persistent offline storage are not implemented.
+
+All selected quality attributes must be supported by actual implementation and testing evidence before the final demonstration.
 
 ## 14. Automated Testing
 
@@ -584,22 +799,26 @@ Run all automated tests using:
 node --test tests/*.test.js
 ```
 
-### Authentication Tests
+### 14.1 Automated Test Summary
 
-### Automated Test Summary
+| Module | Test File | Number of Test Cases |
+|--------|-----------|----------------------|
+| Authentication | userRepository.test.js | 3 |
+| Authentication | authService.test.js | 6 |
+| Authentication | authMiddleware.test.js | 6 |
+| Authentication | authApi.test.js | 9 |
+| Learning Activity | activityRepository.test.js | 7 |
+| Learning Activity | activityService.test.js | 9 |
+| Learning Activity | activityApi.test.js | 14 |
+| Progress Tracking | progressRepository.test.js | 5 |
+| Progress Tracking | progressService.test.js | 13 |
+| Reward | rewardRepository.test.js | 3 |
+| Progress and Reward | progressRewardApi.test.js | 10 |
+| **Total** | | **85** |
 
-| Test File | Number of Test Cases |
-|-----------|----------------------|
-| userRepository.test.js | 3 |
-| authService.test.js | 6 |
-| authMiddleware.test.js | 6 |
-| authApi.test.js | 9 |
-| activityRepository.test.js | 7 |
-| activityService.test.js | 9 |
-| activityApi.test.js | 14 |
-| Total | 54 |
+### 14.2 Authentication Testing
 
-The tests cover:
+The authentication tests cover:
 
 - Database access.
 - Valid and invalid login credentials.
@@ -609,15 +828,56 @@ The tests cover:
 - User logout.
 - Login rate limiting.
 
-Additional automated tests should be developed by the other module owners.
+### 14.3 Learning Activity Testing
 
-All relevant tests should pass before merging changes into the main branch.
+The learning activity tests cover:
+
+- Retrieving available activities.
+- Retrieving activity details and questions.
+- Retrieving answer options.
+- Correct and incorrect answer checking.
+- Invalid activity and question identifiers.
+- Protection of correct-answer flags.
+- Authentication and role restrictions.
+
+### 14.4 Progress Tracking and Reward Testing
+
+The progress tracking and reward tests cover:
+
+- Learning result validation.
+- Server-side score calculation.
+- Individual answer recording.
+- Reward point calculation.
+- Learning history retrieval.
+- Progress summary retrieval.
+- Reward history and summary retrieval.
+- Duplicate submission prevention.
+- Invalid answer rejection.
+- Individual learning record access.
+- Authentication and role restrictions.
+
+### 14.5 Final System Testing
+
+Final system testing will include:
+
+- Functional testing.
+- Integration testing.
+- Regression testing.
+- Usability testing.
+- Accessibility testing.
+- Performance testing.
+- Basic fault tolerance testing.
+- Responsive interface testing.
+
+All relevant automated tests should pass before merging changes into the main branch.
+
+Final performance measurements and demonstration evidence will be collected after all modules are completed.
 
 ## 15. GitHub Development Workflow
 
 Each member should develop their assigned modules in a separate feature branch.
 
-### Recommended Branches
+### 15.1 Recommended Branches
 
 | Member | Branch |
 |--------|--------|
@@ -626,7 +886,7 @@ Each member should develop their assigned modules in a separate feature branch.
 | Member 3 | feature/progress-reward |
 | Member 4 | feature/teacher-reporting |
 
-### Development Process
+### 15.2 Development Process
 
 1. Pull the latest changes from the main branch.
 2. Create or switch to the assigned feature branch.
@@ -638,7 +898,7 @@ Each member should develop their assigned modules in a separate feature branch.
 8. Review and merge the completed changes.
 9. Perform integration testing after merging.
 
-### Development Rules
+### 15.3 Development Rules
 
 - Do not make unnecessary changes to other members' modules.
 - Do not commit directly to the main branch during feature development.
@@ -647,6 +907,7 @@ Each member should develop their assigned modules in a separate feature branch.
 - Use meaningful English comments and variable names.
 - Use the shared UI theme where appropriate.
 - Test code before creating a pull request.
+- Record actual individual contributions accurately.
 
 The following files and directories must not be committed:
 
@@ -656,19 +917,18 @@ The following files and directories must not be committed:
 - Real passwords or session secrets.
 - Sensitive personal information.
 
-## Learning Activity Module
+## 16. Learning Activity Module
 
-The learning activity module provides interactive learning
-activities for children.
+The learning activity module provides interactive learning activities for children.
 
-### Supported Learning Activities
+### 16.1 Supported Learning Activities
 
 | Activity | Category | Questions |
 |----------|----------|-----------|
 | Basic Addition | Numeracy | 3 |
 | Pattern Recognition | Cognitive Skills | 3 |
 
-### Implemented Features
+### 16.2 Implemented Features
 
 - Display available learning activities.
 - Load questions and answer options from MySQL.
@@ -681,37 +941,164 @@ activities for children.
 - Handle temporary network errors.
 - Support different screen sizes and keyboard navigation.
 
-### Learning Activity API
+### 16.3 Design Considerations
 
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | /api/activities | Get available activities |
-| GET | /api/activities/:id | Get activity details and questions |
-| POST | /api/activities/:id/check-answer | Check a selected answer |
-
-All learning activity endpoints require child authentication.
-
-### Design Considerations
-
-The learning interface uses a soft dusty blue colour theme,
-large buttons, simple instructions and supportive feedback.
+The learning interface uses a soft dusty blue colour theme, large buttons, simple instructions and supportive feedback.
 
 The system does not impose a time limit on children.
 
-Voice feedback is optional and uses the browser's built-in
-speech synthesis functionality.
+Voice feedback is optional and uses the browser's built-in speech synthesis functionality.
 
-The learning activity module follows the layered architecture
-and separates presentation, API, business logic and
-database access.
+Voice availability depends on the browser and device.
 
-### Integration Status
+The learning activity module follows the layered architecture and separates presentation, API, business logic and database access.
 
-Activity results are currently calculated and displayed
-at the end of an activity.
+### 16.4 Integration with Progress Tracking
 
-Permanent result storage, progress tracking and rewards
-will be implemented in the next module.
+After completing a learning activity, the submitted answers are sent to the Progress Tracking API.
 
-Final system performance testing will be conducted after
-all modules have been integrated.
+The backend calculates the final score and reward points.
+
+Learning records are stored in MySQL and can be retrieved through the learning progress and reward pages.
+
+## 17. Progress Tracking and Reward Module
+
+The progress tracking module records children's learning activities and calculates their performance.
+
+The reward module encourages children by awarding points based on their correct answers.
+
+### 17.1 Implemented Features
+
+- Automatic saving of completed learning activities.
+- Server-side score calculation.
+- Individual learning history.
+- Learning progress summary.
+- Reward point calculation.
+- Individual reward history.
+- Duplicate submission prevention.
+- Database transaction management.
+- Retry support when saving fails.
+
+### 17.2 Learning Progress Summary
+
+The learning progress summary provides:
+
+- Total learning attempts.
+- Number of distinct completed activities.
+- Total answered questions.
+- Total correct answers.
+- Overall learning accuracy.
+
+Accuracy is calculated using the following formula:
+
+```text
+Accuracy = (Correct Answers / Total Questions) × 100%
+```
+
+If no learning records exist, the summary values are zero.
+
+### 17.3 Reward Rules
+
+| Learning Result | Reward Points |
+|-----------------|---------------|
+| Correct answer | 10 points |
+| Incorrect answer | 0 points |
+
+Reward points are calculated using the following formula:
+
+```text
+Reward Points = Correct Answers × 10
+```
+
+For example, if a child answers three questions correctly, the child receives 30 points.
+
+Reward points are calculated by the backend instead of the frontend.
+
+Each completed learning result has one reward record, including results with zero points.
+
+Repeated submissions must not generate duplicate rewards.
+
+### 17.4 Frontend Pages
+
+| Page | Purpose |
+|------|---------|
+| /child/home.html | Child home and module navigation |
+| /child/activity.html | Learning activity and result submission |
+| /child/progress.html | Learning history and progress summary |
+| /child/rewards.html | Reward points and reward history |
+
+### 17.5 Duplicate Submission Prevention
+
+Each learning attempt is assigned a unique attempt token.
+
+If an identical attempt is submitted again, the backend returns the existing learning result instead of creating another record.
+
+A conflicting submission using an existing attempt token is rejected.
+
+This prevents duplicate learning records and duplicate rewards.
+
+### 17.6 Data Consistency
+
+Learning results, individual answers and reward records are saved within the same database transaction.
+
+If any database operation fails, all related changes are rolled back.
+
+This prevents situations where a learning result is saved without its corresponding answers or reward record.
+
+### 17.7 Result Submission Retry
+
+If a temporary network or server error occurs during result submission, the child can retry saving the result.
+
+The same attempt token is used during the retry.
+
+The system retains the unsaved attempt while the activity page remains open.
+
+Full offline storage is outside the current prototype scope.
+
+### 17.8 Access Control
+
+Children can only access their own learning history, progress summary and reward records.
+
+The child identity is obtained from the authenticated session.
+
+The backend does not rely on a child ID or score supplied by the frontend.
+
+### 17.9 Integration with Teacher Dashboard
+
+Learning results and reward records stored by this module will be used by the Teacher Dashboard and Reporting modules.
+
+The teacher-facing modules will retrieve stored learning data to display student progress and performance summaries.
+
+## 18. Current Development Status
+
+| Module | Responsible Member | Status |
+|--------|--------------------|--------|
+| Project Infrastructure | Member 1 | Completed |
+| Database Setup | Member 1 | Completed |
+| Authentication | Member 1 | Implemented |
+| Shared Frontend Resources | Member 1 | Implemented |
+| Learning Activity | Member 2 | Implemented |
+| Progress Tracking | Member 3 | Implemented |
+| Reward System | Member 3 | Implemented |
+| Teacher Dashboard | Member 4 | Pending |
+| Reporting | Member 4 | Pending |
+| Final System Integration | All Members | Pending |
+| Final Quality Attribute Evaluation | All Members | Pending |
+| Deployment and Demonstration | All Members | Pending |
+
+The authentication, learning activity, progress tracking and reward modules are ready for further system integration, subject to successful testing.
+
+The next development stage focuses on the Teacher Dashboard and Reporting modules.
+
+## 19. Current Prototype Limitations
+
+- The prototype uses pre-assigned demo accounts.
+- Public user registration is not implemented.
+- The application currently runs in a local development environment.
+- Learning activities currently focus on numeracy and cognitive skills.
+- Full offline learning is not implemented.
+- Unsaved learning attempts are not retained after the activity page is closed or refreshed.
+- Teacher dashboard and reporting features are pending implementation.
+- Final performance measurements and deployment are pending.
+
+These limitations define the current development scope of the prototype and will be reviewed during final system integration.
