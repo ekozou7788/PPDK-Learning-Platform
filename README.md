@@ -104,8 +104,10 @@ PPDK-Learning-Platform/
 └── README.md
 ```
 
-The child home and teacher dashboard are currently temporary pages for authentication testing. They will be replaced during module development.
+The child home and learning activity pages have been implemented.
 
+The temporary teacher dashboard will be replaced during
+teacher dashboard development.
 ## 5. Team Responsibilities
 
 | Member | Responsibility | Main Modules |
@@ -584,13 +586,18 @@ node --test tests/*.test.js
 
 ### Authentication Tests
 
+### Automated Test Summary
+
 | Test File | Number of Test Cases |
 |-----------|----------------------|
 | userRepository.test.js | 3 |
 | authService.test.js | 6 |
 | authMiddleware.test.js | 6 |
 | authApi.test.js | 9 |
-| Total | 24 |
+| activityRepository.test.js | 7 |
+| activityService.test.js | 9 |
+| activityApi.test.js | 14 |
+| Total | 54 |
 
 The tests cover:
 
@@ -648,3 +655,63 @@ The following files and directories must not be committed:
 - `node_modules/`
 - Real passwords or session secrets.
 - Sensitive personal information.
+
+## Learning Activity Module
+
+The learning activity module provides interactive learning
+activities for children.
+
+### Supported Learning Activities
+
+| Activity | Category | Questions |
+|----------|----------|-----------|
+| Basic Addition | Numeracy | 3 |
+| Pattern Recognition | Cognitive Skills | 3 |
+
+### Implemented Features
+
+- Display available learning activities.
+- Load questions and answer options from MySQL.
+- Display one question at a time.
+- Check answers through the backend API.
+- Provide immediate visual feedback.
+- Provide optional voice feedback.
+- Display activity progress and final scores.
+- Allow children to restart an activity.
+- Handle temporary network errors.
+- Support different screen sizes and keyboard navigation.
+
+### Learning Activity API
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | /api/activities | Get available activities |
+| GET | /api/activities/:id | Get activity details and questions |
+| POST | /api/activities/:id/check-answer | Check a selected answer |
+
+All learning activity endpoints require child authentication.
+
+### Design Considerations
+
+The learning interface uses a soft dusty blue colour theme,
+large buttons, simple instructions and supportive feedback.
+
+The system does not impose a time limit on children.
+
+Voice feedback is optional and uses the browser's built-in
+speech synthesis functionality.
+
+The learning activity module follows the layered architecture
+and separates presentation, API, business logic and
+database access.
+
+### Integration Status
+
+Activity results are currently calculated and displayed
+at the end of an activity.
+
+Permanent result storage, progress tracking and rewards
+will be implemented in the next module.
+
+Final system performance testing will be conducted after
+all modules have been integrated.

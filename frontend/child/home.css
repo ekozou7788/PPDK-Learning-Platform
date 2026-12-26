@@ -1,0 +1,265 @@
+
+* {
+    box-sizing: border-box;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: var(--color-background);
+    color: var(--color-text);
+    line-height: 1.6;
+}
+
+/* Header */
+
+.site-header {
+    background: var(--color-surface);
+    border-bottom: 1px solid #c5d4dc;
+}
+
+.header-content {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 16px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 20px;
+    font-weight: bold;
+}
+
+.brand-icon {
+    width: 46px;
+    height: 46px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: var(--color-soft-blue);
+    border-radius: 14px;
+    font-size: 25px;
+}
+
+.logout-button {
+    min-height: 48px;
+    padding: 10px 22px;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    background: var(--color-surface);
+    color: var(--color-primary-dark);
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.logout-button:hover {
+    background: var(--color-soft-blue);
+}
+
+/* Main content */
+
+.main-content {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 32px 24px;
+}
+
+.welcome-section {
+    background: var(--color-soft-blue);
+    border-radius: 24px;
+    padding: 28px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+}
+
+.welcome-section h1 {
+    margin: 0 0 8px;
+    font-size: 32px;
+}
+
+.welcome-section p {
+    margin: 0;
+    font-size: 18px;
+    color: var(--color-text-secondary);
+}
+
+.welcome-icon {
+    font-size: 64px;
+}
+
+.learning-section {
+    margin-top: 32px;
+}
+
+.learning-section h2 {
+    font-size: 25px;
+    margin-bottom: 20px;
+}
+
+/* Activity cards */
+
+.activity-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+}
+
+.activity-card {
+    display: flex;
+    flex-direction: column;
+    padding: 22px;
+    background: var(--color-surface);
+    border: 1px solid #c5d4dc;
+    border-radius: 20px;
+}
+
+.activity-illustration {
+    min-height: 150px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    border-radius: 16px;
+    background: var(--color-soft-blue);
+    color: var(--color-primary);
+    font-size: 38px;
+    font-weight: bold;
+}
+
+.activity-illustration.cognitive {
+    background: #f5ecd6;
+    color: #71521e;
+}
+
+.activity-category {
+    margin: 18px 0 4px;
+    font-size: 15px;
+    color: var(--color-text-secondary);
+}
+
+.activity-card h3 {
+    margin: 0 0 8px;
+    font-size: 24px;
+}
+
+.activity-description {
+    margin: 0 0 22px;
+    font-size: 17px;
+    color: var(--color-text-secondary);
+}
+
+/* Primary buttons */
+
+.primary-button {
+    min-height: 56px;
+    padding: 14px 22px;
+    border: none;
+    border-radius: 12px;
+    background: var(--color-primary);
+    color: var(--color-white);
+    font-family: inherit;
+    font-size: 18px;
+    font-weight: bold;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.activity-card .primary-button {
+    display: block;
+    margin-top: auto;
+}
+
+.primary-button:hover {
+    background: var(--color-primary-dark);
+}
+
+button:focus-visible,
+a:focus-visible {
+    outline: 3px solid var(--color-primary-dark);
+    outline-offset: 4px;
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Status and feedback */
+
+.page-status {
+    padding: 14px 18px;
+    background: var(--color-soft-blue);
+    border-radius: 12px;
+}
+
+.page-status.error {
+    background: var(--color-warning-background);
+    color: var(--color-warning-text);
+}
+
+.encouragement {
+    margin-top: 36px;
+    text-align: center;
+    font-size: 17px;
+    color: var(--color-text-secondary);
+}
+
+/* Tablet and mobile layout */
+
+@media (max-width: 700px) {
+    .header-content {
+        padding: 14px 16px;
+    }
+
+    .main-content {
+        padding: 24px 16px;
+    }
+
+    .activity-grid {
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
+
+    .welcome-section {
+        padding: 22px;
+    }
+
+    .welcome-section h1 {
+        font-size: 26px;
+    }
+
+    .welcome-icon {
+        font-size: 42px;
+    }
+
+    .brand {
+        font-size: 17px;
+    }
+}
+
+@media (max-width: 400px) {
+    .welcome-icon {
+        display: none;
+    }
+
+    .brand {
+        gap: 8px;
+    }
+
+    .logout-button {
+        padding: 8px 14px;
+    }
+}

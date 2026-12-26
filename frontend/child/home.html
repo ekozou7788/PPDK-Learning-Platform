@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,37 +7,77 @@
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
-    <title>Child Home</title>
+    <title>Child Home | PPDK Learning</title>
 
     <link rel="stylesheet" href="/shared/theme.css">
-    <link rel="stylesheet" href="/login.css">
+    <link rel="stylesheet" href="home.css">
 
     <script src="/shared/api-client.js" defer></script>
-    <script src="/shared/auth-preview.js" defer></script>
+    <script src="home.js" defer></script>
 </head>
 
-<body data-role="child">
+<body>
 
-<main class="login-card">
+<header class="site-header">
+    <div class="header-content">
 
-    <p id="pageStatus" role="status">
-        Checking login...
-    </p>
-
-    <section id="pageContent" hidden>
-
-        <div class="page-heading">
-            <h1>Welcome, <span id="userName"></span>!</h1>
-            <p>Let's have fun learning today.</p>
+        <div class="brand">
+            <div class="brand-icon" aria-hidden="true">📖</div>
+            <span>PPDK Learning</span>
         </div>
 
-        <p>Learning activities will be available here.</p>
-
-        <button id="logoutButton">
-            Log Out
+        <button id="logoutButton"
+                class="logout-button"
+                type="button"
+                disabled>
+            Log out
         </button>
 
+    </div>
+</header>
+
+<main class="main-content">
+
+    <section class="welcome-section">
+        <div>
+            <h1 id="welcomeName">Hello!</h1>
+
+            <p>What would you like to learn today?</p>
+        </div>
+
+        <span class="welcome-icon" aria-hidden="true">
+            ☀️
+        </span>
     </section>
+
+    <section class="learning-section"
+             aria-labelledby="learningTitle">
+
+        <h2 id="learningTitle">Choose an activity</h2>
+
+        <p id="pageStatus"
+           class="page-status"
+           role="status"
+           aria-live="polite">
+            Loading learning activities...
+        </p>
+
+        <button id="retryButton"
+                class="primary-button"
+                type="button"
+                hidden>
+            Try again
+        </button>
+
+        <div id="activityList"
+             class="activity-grid">
+        </div>
+
+    </section>
+
+    <p class="encouragement">
+        Take your time and enjoy learning.
+    </p>
 
 </main>
 
