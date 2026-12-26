@@ -1,0 +1,348 @@
+
+/* Activity page layout */
+
+.activity-main {
+    max-width: 850px;
+    margin: 0 auto;
+    padding: 32px 24px;
+}
+
+.back-link {
+    text-decoration: none;
+}
+
+.question-card,
+.completion-card {
+    padding: 32px;
+    background: var(--color-surface);
+    border: 1px solid #c5d4dc;
+    border-radius: 24px;
+}
+
+.question-card h1 {
+    margin: 0;
+    font-size: 25px;
+}
+
+.question-card h2 {
+    margin: 28px 0 20px;
+    text-align: center;
+    font-size: 30px;
+}
+
+/* Learning progress */
+
+.progress-section {
+    margin: 18px 0;
+}
+
+.progress-section p {
+    margin: 0 0 8px;
+    color: var(--color-text-secondary);
+}
+
+progress {
+    display: block;
+    width: 100%;
+    height: 12px;
+    appearance: none;
+    border: none;
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--color-soft-blue);
+}
+
+progress::-webkit-progress-bar {
+    background: var(--color-soft-blue);
+}
+
+progress::-webkit-progress-value {
+    background: var(--color-primary);
+    border-radius: 10px;
+}
+
+progress::-moz-progress-bar {
+    background: var(--color-primary);
+    border-radius: 10px;
+}
+
+/* Visual learning support */
+
+.question-visual {
+    min-height: 120px;
+    padding: 24px;
+    background: var(--color-soft-blue);
+    border-radius: 18px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    text-align: center;
+}
+
+.question-visual span {
+    font-size: 38px;
+}
+
+.visual-group {
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+}
+
+.visual-sign {
+    font-weight: bold;
+    color: var(--color-primary);
+}
+
+.question-image {
+    max-width: 100%;
+    max-height: 200px;
+    object-fit: contain;
+}
+
+.pattern-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    min-width: 58px;
+}
+
+.pattern-item .visual-label {
+    font-size: 15px;
+}
+
+.color-tile {
+    display: block;
+    width: 42px;
+    height: 42px;
+    border-radius: 8px;
+    border: 1px solid #536879;
+}
+
+.color-red {
+    background: #bd7772;
+}
+
+.color-blue {
+    background: #829ead;
+}
+
+.color-green {
+    background: #83a88b;
+}
+
+/* Audio controls */
+
+.listen-button {
+    display: block;
+    margin: 20px auto 0;
+    min-height: 50px;
+    padding: 10px 20px;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    background: var(--color-soft-blue);
+    color: var(--color-text);
+    font-size: 17px;
+    cursor: pointer;
+}
+
+.audio-status {
+    text-align: center;
+    font-size: 15px;
+}
+
+.audio-status:empty {
+    display: none;
+}
+
+.audio-preference {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 48px;
+    margin-top: 12px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.audio-preference input {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--color-primary);
+}
+
+/* Answer choices */
+
+.instruction {
+    text-align: center;
+    color: var(--color-text-secondary);
+}
+
+.answer-options {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 18px;
+}
+
+.answer-button {
+    min-height: 88px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: var(--color-soft-blue);
+    border: 2px solid var(--color-border);
+    border-radius: 16px;
+    color: var(--color-text);
+    font-size: 24px;
+    font-weight: bold;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+}
+
+.answer-button:hover:not(:disabled) {
+    border-color: var(--color-primary-dark);
+}
+
+.answer-button:disabled {
+    opacity: 1;
+    cursor: default;
+}
+
+.answer-button.selected {
+    border-color: var(--color-primary-dark);
+    background: #ccdce7;
+}
+
+.answer-button.correct {
+    background: var(--color-success-background);
+    color: var(--color-success-text);
+    border-color: var(--color-success-text);
+}
+
+.answer-button.incorrect {
+    background: var(--color-warning-background);
+    color: var(--color-warning-text);
+    border-color: var(--color-warning-text);
+}
+
+.option-symbol {
+    font-size: 32px;
+}
+
+.option-image {
+    width: 60px;
+    height: 60px;
+    object-fit: contain;
+}
+
+/* Feedback */
+
+.feedback {
+    margin-top: 22px;
+    padding: 18px;
+    border-radius: 14px;
+    background: var(--color-soft-blue);
+    text-align: center;
+    font-size: 19px;
+}
+
+.feedback.success {
+    background: var(--color-success-background);
+    color: var(--color-success-text);
+}
+
+.feedback.warning {
+    background: var(--color-warning-background);
+    color: var(--color-warning-text);
+}
+
+.next-button {
+    width: 100%;
+    margin-top: 20px;
+}
+
+/* Activity completion */
+
+.completion-card {
+    text-align: center;
+}
+
+.completion-star {
+    font-size: 64px;
+}
+
+.completion-card h2 {
+    font-size: 34px;
+    margin: 12px 0;
+}
+
+.final-score {
+    font-size: 42px;
+    font-weight: bold;
+    color: var(--color-primary);
+}
+
+.save-note {
+    color: var(--color-text-secondary);
+}
+
+.completion-actions {
+    margin-top: 24px;
+    display: grid;
+    gap: 12px;
+}
+
+.secondary-button {
+    min-height: 56px;
+    padding: 14px 22px;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    color: var(--color-text);
+    font-size: 18px;
+    text-decoration: none;
+}
+
+/* Responsive layout */
+
+@media (max-width: 600px) {
+    .activity-main {
+        padding: 20px 16px;
+    }
+
+    .question-card,
+    .completion-card {
+        padding: 22px;
+    }
+
+    .question-card h2 {
+        font-size: 25px;
+    }
+
+    .answer-options {
+        grid-template-columns: 1fr;
+    }
+
+    .answer-button {
+        min-height: 70px;
+    }
+
+    .question-visual {
+        padding: 16px;
+    }
+
+    .question-visual span {
+        font-size: 30px;
+    }
+
+    .pattern-item .visual-label {
+        font-size: 15px;
+    }
+}

@@ -11,6 +11,7 @@
 
     <link rel="stylesheet" href="/shared/theme.css">
     <link rel="stylesheet" href="home.css">
+    <link rel="stylesheet" href="activity.css">
 
     <script src="/shared/api-client.js" defer></script>
     <script src="activity.js" defer></script>
@@ -20,32 +21,143 @@
 
 <header class="site-header">
     <div class="header-content">
+
         <div class="brand">
+            <div class="brand-icon" aria-hidden="true">
+                📖
+            </div>
             <span>PPDK Learning</span>
         </div>
 
-        <a class="primary-button"
+        <a class="logout-button back-link"
            href="/child/home.html">
             Back to home
         </a>
+
     </div>
 </header>
 
-<main class="main-content">
+<main class="activity-main">
 
-    <p id="pageStatus" role="status">
+    <p id="pageStatus"
+       class="page-status"
+       role="status">
         Loading activity...
     </p>
 
+    <button id="retryButton"
+            class="primary-button"
+            type="button"
+            hidden>
+        Try again
+    </button>
+
     <section id="activityContent"
-             class="welcome-section"
+             class="question-card"
              hidden>
 
-        <div>
-            <h1 id="activityTitle"></h1>
-            <p id="activityDescription"></p>
-            <p id="questionCount"></p>
-            <p>Practice interface is under development.</p>
+        <h1 id="activityTitle"></h1>
+
+        <div class="progress-section">
+
+            <p id="progressLabel"></p>
+
+            <progress id="progressBar"
+                      aria-label="Learning progress"
+                      max="1"
+                      value="0">
+            </progress>
+
+        </div>
+
+        <h2 id="questionText" tabindex="-1"></h2>
+
+        <div id="questionVisual"
+             class="question-visual"
+             aria-hidden="true"
+             hidden>
+        </div>
+
+        <button id="listenButton"
+                class="listen-button"
+                type="button">
+            🔊 Listen to question
+        </button>
+
+        <p id="audioStatus"
+           class="audio-status"
+           role="status">
+        </p>
+
+        <p class="instruction">
+            Choose one answer.
+        </p>
+
+        <div id="answerOptions"
+             class="answer-options"
+             role="group"
+             aria-label="Answer options">
+        </div>
+
+        <div id="feedback"
+             class="feedback"
+             role="status"
+             aria-live="polite"
+             hidden>
+        </div>
+
+        <label class="audio-preference">
+            <input id="readFeedback"
+                   type="checkbox">
+            Read feedback aloud
+        </label>
+
+        <button id="nextButton"
+                class="primary-button next-button"
+                type="button"
+                hidden>
+            Next question
+        </button>
+
+    </section>
+
+    <section id="completionContent"
+             class="completion-card"
+             hidden>
+
+        <div class="completion-star"
+             aria-hidden="true">
+            ⭐
+        </div>
+
+        <h2 tabindex="-1" id="completionTitle">
+            Well done!
+        </h2>
+
+        <p>You completed the activity.</p>
+
+        <p id="finalScore"
+           class="final-score">
+        </p>
+
+        <p class="save-note">
+            Your practice is complete.
+            Learning records are not saved yet.
+        </p>
+
+        <div class="completion-actions">
+
+            <button id="restartButton"
+                    class="primary-button"
+                    type="button">
+                Practice again
+            </button>
+
+            <a class="secondary-button"
+               href="/child/home.html">
+                Back to home
+            </a>
+
         </div>
 
     </section>
