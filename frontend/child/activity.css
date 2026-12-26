@@ -346,3 +346,46 @@ progress::-moz-progress-bar {
         font-size: 15px;
     }
 }
+/* Reward display */
+
+.reward-earned {
+    margin: 20px 0;
+    padding: 22px;
+    border: 1px solid #e5d6a9;
+    border-radius: 16px;
+    background-color: #f6eed7;
+    color: #806323;
+    text-align: center;
+}
+
+.reward-earned span {
+    font-size: 36px;
+}
+
+.reward-earned p {
+    margin: 6px 0;
+    font-size: 18px;
+}
+
+.reward-earned strong {
+    display: block;
+    font-size: 36px;
+}
+
+.save-status-ok {
+    color: #386746;
+    font-weight: bold;
+}
+
+.save-status-error {
+    color: #806323;
+}
+
+#retrySaveButton {
+    margin: 12px 0;
+}
+
+#restartButton:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}

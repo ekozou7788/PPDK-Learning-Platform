@@ -140,10 +140,35 @@
            class="final-score">
         </p>
 
-        <p class="save-note">
-            Your practice is complete.
-            Learning records are not saved yet.
+        <div id="rewardDisplay"
+             class="reward-earned"
+             hidden>
+
+            <span aria-hidden="true">⭐</span>
+
+            <p>Points earned</p>
+
+            <strong id="earnedPoints">+0</strong>
+
+        </div>
+
+        <p id="saveStatus"
+           class="save-note"
+           role="status"
+           aria-live="polite">
+
+            Saving your progress...
+
         </p>
+
+        <button id="retrySaveButton"
+                class="primary-button"
+                type="button"
+                hidden>
+
+            Try saving again
+
+        </button>
 
         <div class="completion-actions">
 

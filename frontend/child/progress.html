@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>My Progress | PPDK Learning</title>
+
+    <link rel="stylesheet" href="../shared/theme.css">
+    <link rel="stylesheet" href="records.css">
+</head>
+
+<body>
+
+<header class="records-header">
+    <span class="records-brand">PPDK Learning</span>
+
+    <a href="home.html" class="back-button">
+        Back to Home
+    </a>
+</header>
+
+<main class="records-main">
+
+    <section class="records-intro">
+        <h1>My Progress</h1>
+        <p>Look how far you have come!</p>
+    </section>
+
+    <p id="pageStatus" role="status">
+        Loading your progress...
+    </p>
+
+    <div id="pageContent" hidden>
+
+        <section class="summary-grid"
+                 aria-label="Learning progress summary">
+
+            <article class="summary-card">
+                <h2>Activities Completed</h2>
+                <strong id="completedActivities">0</strong>
+            </article>
+
+            <article class="summary-card">
+                <h2>Total Attempts</h2>
+                <strong id="totalAttempts">0</strong>
+            </article>
+
+            <article class="summary-card">
+                <h2>Questions Answered</h2>
+                <strong id="totalQuestions">0</strong>
+            </article>
+
+            <article class="summary-card">
+                <h2>Overall Accuracy</h2>
+                <strong id="overallAccuracy">0%</strong>
+            </article>
+
+        </section>
+
+        <section class="history-section">
+            <h2>Learning History</h2>
+
+            <div id="historyList"
+                 class="history-list">
+            </div>
+        </section>
+
+    </div>
+
+    <button id="retryButton"
+            class="back-button"
+            type="button"
+            hidden>
+        Try Again
+    </button>
+
+</main>
+
+<script src="../shared/api-client.js"></script>
+<script src="records.js"></script>
+
+</body>
+</html>

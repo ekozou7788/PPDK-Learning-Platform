@@ -1,0 +1,237 @@
+* {
+    box-sizing: border-box;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: #e8eff3;
+    color: #29495c;
+    font-family: Arial, sans-serif;
+    line-height: 1.6;
+}
+
+/* Page header */
+
+.records-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 20px 6%;
+    background-color: #fffdf8;
+    border-bottom: 1px solid #d2dfe7;
+}
+
+.records-brand {
+    font-size: 22px;
+    font-weight: bold;
+}
+
+.back-button {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 48px;
+    padding: 12px 22px;
+    border: none;
+    border-radius: 12px;
+    background-color: #3d6479;
+    color: #ffffff;
+    font-size: 17px;
+    font-weight: bold;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.back-button:hover {
+    background-color: #315468;
+}
+
+.back-button:focus-visible {
+    outline: 3px solid #29495c;
+    outline-offset: 4px;
+}
+
+/* Main content */
+
+.records-main {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 32px 24px;
+}
+
+.records-intro {
+    margin-bottom: 26px;
+}
+
+.records-intro h1 {
+    margin: 0 0 8px;
+    font-size: 36px;
+}
+
+.records-intro p {
+    margin: 0;
+    color: #526b79;
+    font-size: 18px;
+}
+
+/* Progress summary */
+
+.summary-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+    margin-bottom: 32px;
+}
+
+.summary-card {
+    padding: 24px;
+    background-color: #fffdf8;
+    border-radius: 18px;
+    border: 1px solid #d8e3eb;
+}
+
+.summary-card h2 {
+    margin: 0 0 10px;
+    font-size: 18px;
+    font-weight: normal;
+}
+
+.summary-card strong {
+    display: block;
+    color: #3d6479;
+    font-size: 34px;
+}
+
+/* Reward summary */
+
+.reward-summary {
+    padding: 32px 24px;
+    margin-bottom: 32px;
+    background-color: #f6eed7;
+    border: 1px solid #e7d8aa;
+    border-radius: 22px;
+    text-align: center;
+}
+
+.reward-star {
+    display: block;
+    color: #b08c3d;
+    font-size: 72px;
+    line-height: 1.2;
+}
+
+.reward-summary h2 {
+    margin: 12px 0 0;
+    font-size: 22px;
+    color: #765b24;
+}
+
+.total-points {
+    display: block;
+    color: #765b24;
+    font-size: 52px;
+}
+
+.reward-summary p {
+    margin: 0;
+    color: #765b24;
+}
+
+/* Learning and reward history */
+
+.history-section h2 {
+    margin: 0 0 16px;
+    font-size: 25px;
+}
+
+.history-list {
+    display: grid;
+    gap: 14px;
+}
+
+.history-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 20px;
+    background-color: #fffdf8;
+    border-radius: 16px;
+    border: 1px solid #d8e3eb;
+}
+
+.history-card h3 {
+    margin: 0 0 4px;
+    font-size: 20px;
+}
+
+.history-card p {
+    margin: 3px 0;
+    color: #526b79;
+}
+
+.history-points {
+    color: #806323;
+    font-size: 22px;
+    font-weight: bold;
+}
+
+.empty-state {
+    padding: 24px;
+    background-color: #fffdf8;
+    border-radius: 16px;
+    text-align: center;
+    color: #526b79;
+}
+
+#pageStatus {
+    padding: 20px;
+    background-color: #fffdf8;
+    border-radius: 12px;
+}
+
+/* Responsive design */
+
+@media (max-width: 600px) {
+
+    .records-header {
+        padding: 16px;
+    }
+
+    .records-brand {
+        font-size: 17px;
+    }
+
+    .back-button {
+        font-size: 15px;
+        padding: 10px 14px;
+    }
+
+    .records-main {
+        padding: 24px 16px;
+    }
+
+    .records-intro h1 {
+        font-size: 28px;
+    }
+
+    .summary-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .summary-card {
+        padding: 20px;
+    }
+
+    .history-card {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
