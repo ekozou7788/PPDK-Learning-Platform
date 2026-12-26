@@ -233,3 +233,75 @@ test('should reject missing answer information', async () => {
 
     assert.equal(response.status, 400);
 });
+
+// Test 11: Reject unauthenticated answer submissions
+test('should reject unauthenticated answer submissions', async () => {
+    const response = await fetch(
+        `${baseUrl}/api/activities/1/check-answer`,
+        {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                question_id: 1,
+                option_id: 2
+            })
+        }
+    );
+
+    assert.equal(response.status, 401);
+});
+
+// Test 12: Prevent teachers from submitting answers
+test('should prevent teachers from submitting answers', async () => {
+    const response = await fetch(
+        `${baseUrl}/api/activities/1/check-answer`,
+        {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                Cookie: teacherCookie
+            },
+            body: JSON.stringify({
+                question_id: 1,
+                option_id: 2
+            })
+        }
+    );
+
+    assert.equal(response.status, 403);
+});
+
+// Test 13: Check a cognitive activity answer
+test('should check a cognitive activity answer correctly', async () => {
+    const response = await fetch(
+        `${baseUrl}/api/activities/2/check-answer`,
+        {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                Cookie: childCookie
+            },
+            body: JSON.stringify({
+                question_id: 4,
+                option_id: 10
+            })
+        }
+    );
+
+    const data = await response.json();
+
+    assert.equal(response.status, 200);
+    assert.equal(data.is_correct, true);
+});
+
+// Test 14: Reject questions from another activity
+test('should reject questions from another activity', async () => {
+    const response = await submitAnswer({
+        question_id: 4,
+        option_id: 10
+    });
+
+    assert.equal(response.status, 404);
+});
