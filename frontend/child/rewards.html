@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>My Rewards | PPDK Learning</title>
+
+    <link rel="stylesheet" href="../shared/theme.css">
+    <link rel="stylesheet" href="records.css">
+</head>
+
+<body>
+
+<header class="records-header">
+    <span class="records-brand">PPDK Learning</span>
+
+    <a href="home.html" class="back-button">
+        Back to Home
+    </a>
+</header>
+
+<main class="records-main">
+
+    <section class="records-intro">
+        <h1>My Rewards</h1>
+        <p>Every little step is worth celebrating!</p>
+    </section>
+
+    <p id="pageStatus" role="status">
+        Loading your rewards...
+    </p>
+
+    <div id="pageContent" hidden>
+
+        <section class="reward-summary">
+
+            <span class="reward-star"
+                  aria-hidden="true">★</span>
+
+            <h2>Total Points</h2>
+
+            <strong id="totalPoints"
+                    class="total-points">
+                0
+            </strong>
+
+            <p id="rewardCount">
+                0 learning rewards
+            </p>
+
+        </section>
+
+        <section class="history-section">
+            <h2>Reward History</h2>
+
+            <div id="historyList"
+                 class="history-list">
+            </div>
+        </section>
+
+    </div>
+
+    <button id="retryButton"
+            class="back-button"
+            type="button"
+            hidden>
+        Try Again
+    </button>
+
+</main>
+
+<script src="../shared/api-client.js"></script>
+<script src="records.js"></script>
+
+</body>
+</html>

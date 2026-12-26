@@ -1,4 +1,3 @@
-
 const pageStatus = document.getElementById('pageStatus');
 const retryButton = document.getElementById('retryButton');
 
@@ -436,9 +435,104 @@ function buildResultPayload() {
     };
 }
 
+// Result submission state
+const rewardDisplay =
+    document.getElementById('rewardDisplay');
+
+const earnedPoints =
+    document.getElementById('earnedPoints');
+
+const saveStatus =
+    document.getElementById('saveStatus');
+
+const retrySaveButton =
+    document.getElementById('retrySaveButton');
+
+let pendingResult = null;
+let savingResult = false;
+let resultSaved = false;
+
+// Save the completed learning activity
+async function saveActivityResult() {
+    if (!pendingResult || savingResult || resultSaved) {
+        return;
+    }
+
+    savingResult = true;
+
+    retrySaveButton.hidden = true;
+    restartButton.disabled = true;
+
+    saveStatus.className = 'save-note';
+    saveStatus.textContent = 'Saving your progress...';
+
+    try {
+        const data = await api.post(
+            '/progress/results',
+            pendingResult
+        );
+
+        const result = data.result;
+
+        resultSaved = true;
+
+        // Display the score calculated by the backend
+        finalScore.textContent =
+            `${result.correct_answers} / ${result.total_questions}`;
+
+        earnedPoints.textContent =
+            `+${result.points}`;
+
+        rewardDisplay.hidden = false;
+
+        saveStatus.className =
+            'save-note save-status-ok';
+
+        saveStatus.textContent =
+            '✓ Your progress has been saved!';
+
+        restartButton.disabled = false;
+
+    } catch (error) {
+        saveStatus.className =
+            'save-note save-status-error';
+
+        if (
+            error.status === 401 ||
+            error.status === 403
+        ) {
+            saveStatus.textContent =
+                'Your session has ended. Please sign in and practise again.';
+
+            restartButton.disabled = false;
+            return;
+        }
+
+        if ([400, 404, 409].includes(error.status)) {
+            saveStatus.textContent =
+                'Unable to save this activity. Please start a new practice.';
+
+            restartButton.disabled = false;
+            return;
+        }
+
+        saveStatus.textContent =
+            'Your result has not been confirmed. Please try saving again before leaving.';
+
+        retrySaveButton.hidden = false;
+
+    } finally {
+        savingResult = false;
+    }
+}
+
 // Display the activity completion page
 function finishActivity() {
-    if (!answered) {
+    if (
+        !answered ||
+        pendingResult ||
+        answers.length !== activity.questions.length
+    ) {
         return;
     }
 
@@ -448,17 +542,36 @@ function finishActivity() {
 
     const resultPayload = buildResultPayload();
 
-    // Result submission will be added by Member 3.
-    // No database record is created at this stage.
+    // Keep the same submission for possible retries
+    pendingResult = {
+        activity_id: resultPayload.activity_id,
+        attempt_token: resultPayload.attempt_token,
+        answers: resultPayload.answers.map(
+            answer => ({ ...answer })
+        )
+    };
+
+    resultSaved = false;
 
     activityContent.hidden = true;
     completionContent.hidden = false;
 
+    rewardDisplay.hidden = true;
+    retrySaveButton.hidden = true;
+
     finalScore.textContent =
-        `${correctAnswers} / ${resultPayload.answers.length}`;
+        `${correctAnswers} / ${answers.length}`;
 
     document.getElementById('completionTitle').focus();
+
+    saveActivityResult();
 }
+
+// Retry the same result submission
+retrySaveButton.addEventListener(
+    'click',
+    saveActivityResult
+);
 
 // Move to the next question
 nextButton.addEventListener('click', () => {
@@ -506,6 +619,17 @@ function startAttempt() {
     answers = [];
 
     attemptToken = window.crypto.randomUUID();
+
+    pendingResult = null;
+    savingResult = false;
+    resultSaved = false;
+
+    rewardDisplay.hidden = true;
+    retrySaveButton.hidden = true;
+    restartButton.disabled = false;
+
+    saveStatus.className = 'save-note';
+    saveStatus.textContent = '';
 
     completionContent.hidden = true;
     activityContent.hidden = false;

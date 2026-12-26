@@ -263,3 +263,69 @@ button:disabled {
         padding: 8px 14px;
     }
 }
+
+/* Learning record navigation */
+
+.child-record-links {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+    margin: 24px 0 30px;
+}
+
+.child-record-link {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    min-height: 100px;
+    padding: 22px;
+    background-color: #fffdf8;
+    border: 2px solid #cbdce6;
+    border-radius: 18px;
+    color: #29495c;
+    text-decoration: none;
+}
+
+.child-record-link:hover {
+    background-color: #dce9f1;
+}
+
+.child-record-link:focus-visible {
+    outline: 3px solid #3d6479;
+    outline-offset: 4px;
+}
+
+.record-link-icon {
+    font-size: 36px;
+}
+
+.child-record-link strong {
+    display: block;
+    font-size: 21px;
+}
+
+.child-record-link small {
+    display: block;
+    margin-top: 4px;
+    font-size: 15px;
+    color: #526b79;
+}
+
+/* Soft yellow reward card */
+
+.reward-link {
+    background-color: #f6eed7;
+    border-color: #e3d4aa;
+}
+
+.reward-link:hover {
+    background-color: #f0e4c1;
+}
+
+/* Mobile layout */
+
+@media (max-width: 700px) {
+    .child-record-links {
+        grid-template-columns: 1fr;
+    }
+}
