@@ -171,26 +171,31 @@ function renderQuestionVisual(question) {
 
     const text = question.question_text;
 
-    // Generate apple groups for simple addition
+    // Generate visual groups for simple arithmetic
     if (activity.category === 'numeracy') {
-        const match = text.match(/(\d+)\s*\+\s*(\d+)/);
+        const match = text.match(
+            /(\d+)\s*([+\-−])\s*(\d+)/
+        );
 
         if (match) {
             const firstNumber = Number(match[1]);
-            const secondNumber = Number(match[2]);
+            const operator = match[2];
+            const secondNumber = Number(match[3]);
 
             if (
                 firstNumber <= 10 &&
                 secondNumber <= 10
             ) {
-                const plus = document.createElement('span');
+                const sign = document.createElement('span');
 
-                plus.className = 'visual-sign';
-                plus.textContent = '+';
+                sign.className = 'visual-sign';
+
+                sign.textContent =
+                    operator === '+' ? '+' : '−';
 
                 questionVisual.append(
                     createNumberGroup(firstNumber),
-                    plus,
+                    sign,
                     createNumberGroup(secondNumber)
                 );
 
