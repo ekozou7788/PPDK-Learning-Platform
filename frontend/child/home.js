@@ -14,11 +14,19 @@ const categoryNames = {
     living_social: 'Living and Social Skills'
 };
 
-// Simple illustrations for different learning activities
+// Illustrations for specific learning activities
+const activityIllustrations = {
+    'Basic Addition': '1 + 2 = ?',
+    'Basic Subtraction': '5 − 2 = ?',
+    'Pattern Recognition': '● ■ ● ?',
+    'Shape Recognition': '● ▲ ■'
+};
+
+// Default illustrations for activity categories
 const categoryIllustrations = {
     literacy: 'A B C',
-    numeracy: '1 + 2 = ?',
-    cognitive: '● ■ ● ?',
+    numeracy: '1 2 3',
+    cognitive: '● ■ ▲',
     communication: '💬',
     living_social: '🌱'
 };
@@ -44,6 +52,7 @@ function createActivityCard(activity) {
     }
 
     illustration.textContent =
+        activityIllustrations[activity.title] ||
         categoryIllustrations[activity.category] || '📖';
 
     illustration.setAttribute('aria-hidden', 'true');
