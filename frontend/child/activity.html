@@ -106,6 +106,44 @@
              hidden>
         </div>
 
+        <div class="performance-monitor">
+
+            <label class="performance-toggle">
+                <input type="checkbox"
+                       id="performanceToggle">
+
+                Show performance monitor
+            </label>
+
+            <div id="performancePanel"
+                 class="performance-panel"
+                 hidden>
+
+                <h3>Feedback Performance</h3>
+
+                <div class="performance-row">
+                    <span>Visual Response</span>
+                    <strong id="visualResponseTime">—</strong>
+                </div>
+
+                <div class="performance-row">
+                    <span>Answer Feedback</span>
+                    <strong id="answerFeedbackTime">—</strong>
+                </div>
+
+                <div class="performance-row">
+                    <span>Audio Feedback</span>
+                    <strong id="audioFeedbackTime">—</strong>
+                </div>
+
+                <p class="performance-target">
+                    Target: below 100 ms
+                </p>
+
+            </div>
+
+        </div>
+
         <label class="audio-preference">
             <input id="readFeedback"
                    type="checkbox">
