@@ -389,3 +389,57 @@ progress::-moz-progress-bar {
     opacity: 0.55;
     cursor: not-allowed;
 }
+
+/* Performance monitoring */
+
+.performance-monitor {
+    margin-top: 20px;
+}
+
+.performance-toggle {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.performance-panel {
+    margin-top: 12px;
+    padding: 16px;
+    background: #edf2f5;
+    border: 1px solid #c5d4dc;
+    border-radius: 12px;
+}
+
+.performance-panel[hidden] {
+    display: none;
+}
+
+.performance-panel h3 {
+    margin: 0 0 12px;
+    font-size: 16px;
+}
+
+.performance-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    font-size: 14px;
+}
+
+.performance-pass {
+    color: #326947;
+}
+
+.performance-fail {
+    color: #a34b3c;
+}
+
+.performance-target {
+    margin: 12px 0 0;
+    font-size: 12px;
+    color: #526773;
+}

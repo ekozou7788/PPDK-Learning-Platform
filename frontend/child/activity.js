@@ -54,6 +54,218 @@ let attemptToken = null;
 let checkingAnswer = false;
 let answered = false;
 
+// Optional performance monitor
+const performanceToggle =
+    document.getElementById('performanceToggle');
+
+const performancePanel =
+    document.getElementById('performancePanel');
+
+const performanceFields = {
+    visual: document.getElementById('visualResponseTime'),
+    answer: document.getElementById('answerFeedbackTime'),
+    audio: document.getElementById('audioFeedbackTime')
+};
+
+const performanceMonitorAvailable = Boolean(
+    performanceToggle &&
+    performancePanel &&
+    Object.values(performanceFields).every(Boolean)
+);
+
+let activePerformanceRun = null;
+
+// Reset performance measurements
+function resetPerformanceMonitor() {
+    if (activePerformanceRun) {
+        clearTimeout(activePerformanceRun.audioTimer);
+    }
+
+    activePerformanceRun = null;
+
+    if (!performanceMonitorAvailable) {
+        return;
+    }
+
+    for (const field of Object.values(performanceFields)) {
+        field.textContent = '—';
+
+        field.classList.remove(
+            'performance-pass',
+            'performance-fail'
+        );
+    }
+}
+
+// Update a performance measurement
+function updatePerformanceField(
+    run,
+    key,
+    value,
+    elapsed = null
+) {
+
+    const field = performanceFields[key];
+
+    field.textContent = value;
+
+    field.classList.remove(
+        'performance-pass',
+        'performance-fail'
+    );
+
+    if (elapsed !== null) {
+        field.classList.add(
+            elapsed < 100
+                ? 'performance-pass'
+                : 'performance-fail'
+        );
+    }
+}
+
+// Start measuring an answer interaction
+function beginPerformanceMeasurement() {
+    const startedAt = performance.now();
+
+    resetPerformanceMonitor();
+
+    if (
+        !performanceMonitorAvailable ||
+        !performanceToggle.checked
+    ) {
+        return null;
+    }
+
+    const run = {
+        startedAt,
+        audioTimer: null,
+        audioStarted: false
+    };
+
+    activePerformanceRun = run;
+
+    updatePerformanceField(
+        run,
+        'visual',
+        'Measuring...'
+    );
+
+    updatePerformanceField(
+        run,
+        'answer',
+        'Measuring...'
+    );
+
+    updatePerformanceField(
+        run,
+        'audio',
+        'Waiting...'
+    );
+
+    return run;
+}
+
+// Record elapsed time
+function recordPerformanceTime(run, key) {
+    if (!run || run !== activePerformanceRun) {
+        return;
+    }
+
+    if (document.visibilityState !== 'visible') {
+        updatePerformanceField(
+            run,
+            key,
+            'Not measured (hidden)'
+        );
+
+        return;
+    }
+
+    const elapsed =
+        performance.now() - run.startedAt;
+
+    updatePerformanceField(
+        run,
+        key,
+        `${elapsed.toFixed(2)} ms`,
+        elapsed
+    );
+}
+
+// Estimate visual feedback presentation time
+// This measures a browser rendering opportunity.
+function measureVisualFeedback(run, key) {
+    if (!run) {
+        return;
+    }
+
+    if (document.visibilityState !== 'visible') {
+        updatePerformanceField(
+            run,
+            key,
+            'Not measured (hidden)'
+        );
+
+        return;
+    }
+
+    window.requestAnimationFrame(() => {
+        if (run !== activePerformanceRun) {
+            return;
+        }
+
+        window.requestAnimationFrame(() => {
+            recordPerformanceTime(run, key);
+        });
+    });
+}
+
+// Record the speech synthesis start event
+function markAudioStarted(run) {
+    if (!run || run !== activePerformanceRun) {
+        return;
+    }
+
+    run.audioStarted = true;
+
+    clearTimeout(run.audioTimer);
+
+    recordPerformanceTime(run, 'audio');
+}
+
+// Handle unavailable or unsuccessful audio
+function markAudioUnavailable(run, message) {
+    if (!run || run !== activePerformanceRun) {
+        return;
+    }
+
+    clearTimeout(run.audioTimer);
+
+    if (!run.audioStarted) {
+        updatePerformanceField(
+            run,
+            'audio',
+            message
+        );
+    }
+}
+
+// Register performance monitor toggle
+if (performanceMonitorAvailable) {
+    performancePanel.hidden =
+        !performanceToggle.checked;
+
+    performanceToggle.addEventListener(
+        'change',
+        () => {
+            resetPerformanceMonitor();
+
+            performancePanel.hidden =
+                !performanceToggle.checked;
+        }
+    );
+}
+
 // Simple symbols for cognitive activities
 const visualSymbols = {
     circle: '●',
@@ -87,10 +299,10 @@ if (!speechAvailable) {
         'Audio is unavailable on this device.';
 }
 
-// Read text aloud
-// Select a suitable English voice across different browsers
+// Select a suitable English voice across browsers
 function selectEnglishVoice() {
-    const voices = window.speechSynthesis.getVoices();
+    const voices =
+        window.speechSynthesis.getVoices();
 
     const englishVoices = voices.filter(voice =>
         voice.lang.toLowerCase().startsWith('en')
@@ -122,21 +334,39 @@ function selectEnglishVoice() {
     }
 
     // Fall back to the default English voice
-    return englishVoices.find(voice => voice.default) || null;
+    return englishVoices.find(
+        voice => voice.default
+    ) || null;
 }
 
-
 // Play question text and audio feedback
-function speakText(text) {
+function speakText(text, performanceRun = null) {
     if (!speechAvailable || !text) {
+        markAudioUnavailable(
+            performanceRun,
+            'Audio unavailable'
+        );
+
         return;
     }
 
     window.speechSynthesis.cancel();
 
-    const speech = new SpeechSynthesisUtterance(text);
+    // Convert mathematical operators into spoken English
+    const spokenText = String(text)
+        .replace(/(\d)\s*[−–-]\s*(?=\d)/g, '$1 minus ')
+        .replace(/\+/g, ' plus ')
+        .replace(/=/g, ' equals ')
+        .replace(/×/g, ' times ')
+        .replace(/÷/g, ' divided by ')
+        .replace(/\s+/g, ' ')
+        .trim();
 
-    const preferredVoice = selectEnglishVoice();
+    const speech =
+        new SpeechSynthesisUtterance(spokenText);
+
+    const preferredVoice =
+        selectEnglishVoice();
 
     if (preferredVoice) {
         speech.voice = preferredVoice;
@@ -150,7 +380,10 @@ function speakText(text) {
     speech.volume = 0.65;
 
     speech.onstart = () => {
-        audioStatus.textContent = 'Playing audio...';
+        markAudioStarted(performanceRun);
+
+        audioStatus.textContent =
+            'Playing audio...';
     };
 
     speech.onend = () => {
@@ -158,6 +391,11 @@ function speakText(text) {
     };
 
     speech.onerror = event => {
+        markAudioUnavailable(
+            performanceRun,
+            'Audio start failed'
+        );
+
         if (
             event.error !== 'canceled' &&
             event.error !== 'interrupted'
@@ -174,7 +412,8 @@ function speakText(text) {
 function createColourTile(colour) {
     const tile = document.createElement('span');
 
-    tile.className = `color-tile color-${colour}`;
+    tile.className =
+        `color-tile color-${colour}`;
 
     tile.setAttribute('aria-hidden', 'true');
 
@@ -188,7 +427,8 @@ function createNumberGroup(number) {
     group.className = 'visual-group';
 
     for (let i = 0; i < number; i++) {
-        const apple = document.createElement('span');
+        const apple =
+            document.createElement('span');
 
         apple.textContent = '🍎';
 
@@ -204,7 +444,8 @@ function renderQuestionVisual(question) {
     questionVisual.hidden = true;
 
     if (question.image_url) {
-        const image = document.createElement('img');
+        const image =
+            document.createElement('img');
 
         image.src = question.image_url;
         image.alt = '';
@@ -218,22 +459,27 @@ function renderQuestionVisual(question) {
 
     const text = question.question_text;
 
-    // Generate visual groups for simple arithmetic
+    // Generate visual groups for arithmetic
     if (activity.category === 'numeracy') {
         const match = text.match(
             /(\d+)\s*([+\-−])\s*(\d+)/
         );
 
         if (match) {
-            const firstNumber = Number(match[1]);
+            const firstNumber =
+                Number(match[1]);
+
             const operator = match[2];
-            const secondNumber = Number(match[3]);
+
+            const secondNumber =
+                Number(match[3]);
 
             if (
                 firstNumber <= 10 &&
                 secondNumber <= 10
             ) {
-                const sign = document.createElement('span');
+                const sign =
+                    document.createElement('span');
 
                 sign.className = 'visual-sign';
 
@@ -251,7 +497,7 @@ function renderQuestionVisual(question) {
         }
     }
 
-    // Display colours and shapes found in cognitive questions
+    // Display colours and shapes
     if (activity.category === 'cognitive') {
         const items = text.match(
             /\b(red|blue|green|circle|square|triangle|apple|banana|car)\b/gi
@@ -280,7 +526,8 @@ function renderQuestionVisual(question) {
                     wrapper.appendChild(symbol);
                 }
 
-                const label = document.createElement('span');
+                const label =
+                    document.createElement('span');
 
                 label.className = 'visual-label';
                 label.textContent = item;
@@ -298,13 +545,15 @@ function renderQuestionVisual(question) {
 // Create visual support for answer options
 function addOptionVisual(button, option) {
     if (option.image_url) {
-        const image = document.createElement('img');
+        const image =
+            document.createElement('img');
 
         image.src = option.image_url;
         image.alt = '';
         image.className = 'option-image';
 
         button.appendChild(image);
+
         return;
     }
 
@@ -317,12 +566,18 @@ function addOptionVisual(button, option) {
             createColourTile(text)
         );
     } else if (visualSymbols[text]) {
-        const symbol = document.createElement('span');
+        const symbol =
+            document.createElement('span');
 
         symbol.className = 'option-symbol';
-        symbol.textContent = visualSymbols[text];
 
-        symbol.setAttribute('aria-hidden', 'true');
+        symbol.textContent =
+            visualSymbols[text];
+
+        symbol.setAttribute(
+            'aria-hidden',
+            'true'
+        );
 
         button.appendChild(symbol);
     }
@@ -330,7 +585,10 @@ function addOptionVisual(button, option) {
 
 // Display the current question
 function renderQuestion() {
-    const question = activity.questions[currentIndex];
+    resetPerformanceMonitor();
+
+    const question =
+        activity.questions[currentIndex];
 
     answered = false;
     checkingAnswer = false;
@@ -348,7 +606,9 @@ function renderQuestion() {
             activity.questions.length
         }`;
 
-    progressBar.max = activity.questions.length;
+    progressBar.max =
+        activity.questions.length;
+
     progressBar.value = currentIndex;
 
     questionText.textContent =
@@ -359,32 +619,49 @@ function renderQuestion() {
     answerOptions.replaceChildren();
 
     question.options.forEach(option => {
-        const button = document.createElement('button');
+        const button =
+            document.createElement('button');
 
         button.type = 'button';
         button.className = 'answer-button';
 
         addOptionVisual(button, option);
 
-        const label = document.createElement('span');
+        const label =
+            document.createElement('span');
 
-        label.textContent = option.option_text;
+        label.textContent =
+            option.option_text;
 
         button.appendChild(label);
 
-        button.addEventListener('click', () => {
-            selectAnswer(question, option, button);
-        });
+        button.addEventListener(
+            'click',
+            () => {
+                selectAnswer(
+                    question,
+                    option,
+                    button
+                );
+            }
+        );
 
         answerOptions.appendChild(button);
     });
 }
 
 // Check the selected answer using the backend API
-async function selectAnswer(question, option, button) {
+async function selectAnswer(
+    question,
+    option,
+    button
+) {
     if (checkingAnswer || answered) {
         return;
     }
+
+    const performanceRun =
+        beginPerformanceMeasurement();
 
     checkingAnswer = true;
 
@@ -400,8 +677,17 @@ async function selectAnswer(question, option, button) {
     button.classList.add('selected');
 
     feedback.className = 'feedback';
-    feedback.textContent = 'Checking your answer...';
+
+    feedback.textContent =
+        'Checking your answer...';
+
     feedback.hidden = false;
+
+    // Measure immediate visual response
+    measureVisualFeedback(
+        performanceRun,
+        'visual'
+    );
 
     try {
         const result = await api.post(
@@ -414,7 +700,7 @@ async function selectAnswer(question, option, button) {
 
         answered = true;
 
-        // Prepare answers for the progress tracking module
+        // Prepare answers for progress tracking
         answers.push({
             question_id: question.question_id,
             selected_option_id: option.option_id
@@ -429,7 +715,6 @@ async function selectAnswer(question, option, button) {
 
             feedback.textContent =
                 `✓ ${result.message}`;
-
         } else {
             button.classList.add('incorrect');
 
@@ -439,14 +724,56 @@ async function selectAnswer(question, option, button) {
                 `♡ ${result.message}`;
         }
 
-        if (readFeedback.checked) {
-            speakText(result.message);
+        // Measure correctness feedback presentation
+        measureVisualFeedback(
+            performanceRun,
+            'answer'
+        );
+
+        // Measure audio feedback
+        if (
+            readFeedback.checked &&
+            speechAvailable
+        ) {
+            if (performanceRun) {
+                performanceRun.audioTimer =
+                    setTimeout(() => {
+                        markAudioUnavailable(
+                            performanceRun,
+                            'No start detected within 5 s'
+                        );
+                    }, 5000);
+            }
+
+            // Audio failure must not undo a successful answer
+            try {
+                speakText(
+                    result.message,
+                    performanceRun
+                );
+            } catch (audioError) {
+                markAudioUnavailable(
+                    performanceRun,
+                    'Audio start failed'
+                );
+
+                audioStatus.textContent =
+                    'Unable to play audio. You can read the question.';
+            }
+        } else {
+            markAudioUnavailable(
+                performanceRun,
+                speechAvailable
+                    ? 'Audio disabled'
+                    : 'Audio unavailable'
+            );
         }
 
         progressBar.value = answers.length;
 
         const lastQuestion =
-            currentIndex === activity.questions.length - 1;
+            currentIndex ===
+            activity.questions.length - 1;
 
         nextButton.textContent = lastQuestion
             ? 'Finish activity'
@@ -468,6 +795,17 @@ async function selectAnswer(question, option, button) {
         feedback.textContent =
             'Unable to check your answer. Please try again.';
 
+        updatePerformanceField(
+            performanceRun,
+            'answer',
+            'Request failed'
+        );
+
+        markAudioUnavailable(
+            performanceRun,
+            'Not played'
+        );
+
         buttons.forEach(item => {
             item.disabled = false;
             item.classList.remove('selected');
@@ -478,7 +816,7 @@ async function selectAnswer(question, option, button) {
     }
 }
 
-// Prepare the result submission data for Member 3
+// Prepare result submission data
 function buildResultPayload() {
     return {
         activity_id: activity.activity_id,
@@ -506,7 +844,11 @@ let resultSaved = false;
 
 // Save the completed learning activity
 async function saveActivityResult() {
-    if (!pendingResult || savingResult || resultSaved) {
+    if (
+        !pendingResult ||
+        savingResult ||
+        resultSaved
+    ) {
         return;
     }
 
@@ -516,7 +858,9 @@ async function saveActivityResult() {
     restartButton.disabled = true;
 
     saveStatus.className = 'save-note';
-    saveStatus.textContent = 'Saving your progress...';
+
+    saveStatus.textContent =
+        'Saving your progress...';
 
     try {
         const data = await api.post(
@@ -557,14 +901,18 @@ async function saveActivityResult() {
                 'Your session has ended. Please sign in and practise again.';
 
             restartButton.disabled = false;
+
             return;
         }
 
-        if ([400, 404, 409].includes(error.status)) {
+        if (
+            [400, 404, 409].includes(error.status)
+        ) {
             saveStatus.textContent =
                 'Unable to save this activity. Please start a new practice.';
 
             restartButton.disabled = false;
+
             return;
         }
 
@@ -592,12 +940,17 @@ function finishActivity() {
         window.speechSynthesis.cancel();
     }
 
-    const resultPayload = buildResultPayload();
+    resetPerformanceMonitor();
+
+    const resultPayload =
+        buildResultPayload();
 
     // Keep the same submission for possible retries
     pendingResult = {
         activity_id: resultPayload.activity_id,
+
         attempt_token: resultPayload.attempt_token,
+
         answers: resultPayload.answers.map(
             answer => ({ ...answer })
         )
@@ -614,7 +967,9 @@ function finishActivity() {
     finalScore.textContent =
         `${correctAnswers} / ${answers.length}`;
 
-    document.getElementById('completionTitle').focus();
+    document.getElementById(
+        'completionTitle'
+    ).focus();
 
     saveActivityResult();
 }
@@ -635,13 +990,15 @@ nextButton.addEventListener('click', () => {
         window.speechSynthesis.cancel();
     }
 
-    if (currentIndex < activity.questions.length - 1) {
+    if (
+        currentIndex <
+        activity.questions.length - 1
+    ) {
         currentIndex++;
 
         renderQuestion();
 
         questionText.focus();
-
     } else {
         finishActivity();
     }
@@ -653,7 +1010,8 @@ listenButton.addEventListener('click', () => {
         return;
     }
 
-    const question = activity.questions[currentIndex];
+    const question =
+        activity.questions[currentIndex];
 
     const options = question.options
         .map(option => option.option_text)
@@ -670,7 +1028,8 @@ function startAttempt() {
     correctAnswers = 0;
     answers = [];
 
-    attemptToken = window.crypto.randomUUID();
+    attemptToken =
+        window.crypto.randomUUID();
 
     pendingResult = null;
     savingResult = false;
@@ -691,16 +1050,22 @@ function startAttempt() {
 
 // Load activity details from the backend
 async function loadActivity() {
+    resetPerformanceMonitor();
+
     activityContent.hidden = true;
     completionContent.hidden = true;
     retryButton.hidden = true;
 
     pageStatus.className = 'page-status';
-    pageStatus.textContent = 'Loading activity...';
+
+    pageStatus.textContent =
+        'Loading activity...';
+
     pageStatus.hidden = false;
 
     try {
-        const authData = await api.get('/auth/me');
+        const authData =
+            await api.get('/auth/me');
 
         if (authData.user.role !== 'child') {
             window.location.replace(
@@ -714,7 +1079,8 @@ async function loadActivity() {
             window.location.search
         );
 
-        const activityId = Number(params.get('id'));
+        const activityId =
+            Number(params.get('id'));
 
         if (
             !Number.isSafeInteger(activityId) ||
@@ -740,7 +1106,8 @@ async function loadActivity() {
             return;
         }
 
-        activityTitle.textContent = activity.title;
+        activityTitle.textContent =
+            activity.title;
 
         document.title =
             `${activity.title} | PPDK Learning`;
@@ -761,12 +1128,21 @@ async function loadActivity() {
     }
 }
 
-retryButton.addEventListener('click', loadActivity);
+// Register retry and restart buttons
+retryButton.addEventListener(
+    'click',
+    loadActivity
+);
 
-restartButton.addEventListener('click', loadActivity);
+restartButton.addEventListener(
+    'click',
+    loadActivity
+);
 
 // Stop speech when leaving the page
 window.addEventListener('pagehide', () => {
+    resetPerformanceMonitor();
+
     if (speechAvailable) {
         window.speechSynthesis.cancel();
     }
