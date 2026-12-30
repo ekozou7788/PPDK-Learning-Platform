@@ -105,6 +105,14 @@ function updatePerformanceField(
     elapsed = null
 ) {
 
+    if (
+        !performanceMonitorAvailable ||
+        !run ||
+        run !== activePerformanceRun
+    ) {
+        return;
+    }
+
     const field = performanceFields[key];
 
     field.textContent = value;
@@ -299,10 +307,15 @@ if (!speechAvailable) {
         'Audio is unavailable on this device.';
 }
 
-// Select a suitable English voice across browsers
+// Initialise available voices when the page loads
+if (speechAvailable) {
+    window.speechSynthesis.getVoices();
+}
+
+// Read text aloud
+// Select a suitable English voice across different browsers
 function selectEnglishVoice() {
-    const voices =
-        window.speechSynthesis.getVoices();
+    const voices = window.speechSynthesis.getVoices();
 
     const englishVoices = voices.filter(voice =>
         voice.lang.toLowerCase().startsWith('en')
@@ -312,100 +325,178 @@ function selectEnglishVoice() {
         'Samantha',
         'Daniel',
         'Karen',
-        'Google UK English Female',
-        'Google UK English Male',
-        'Google US English',
         'Microsoft Zira',
         'Microsoft David',
         'Microsoft Aria',
-        'Microsoft Jenny'
+        'Microsoft Jenny',
+        'Google UK English Female',
+        'Google US English'
     ];
 
-    for (const name of preferredVoices) {
-        const voice = englishVoices.find(item =>
-            item.name.toLowerCase().startsWith(
-                name.toLowerCase()
-            )
-        );
+    // Prioritise local speech synthesis for lower latency
+    for (const localOnly of [true, false]) {
+        for (const name of preferredVoices) {
+            const voice = englishVoices.find(item =>
+                (!localOnly || item.localService === true) &&
+                item.name.toLowerCase().startsWith(
+                    name.toLowerCase()
+                )
+            );
 
-        if (voice) {
-            return voice;
+            if (voice) {
+                return voice;
+            }
         }
     }
 
-    // Fall back to the default English voice
-    return englishVoices.find(
-        voice => voice.default
-    ) || null;
+    return null;
 }
 
-// Play question text and audio feedback
-function speakText(text, performanceRun = null) {
-    if (!speechAvailable || !text) {
-        markAudioUnavailable(
-            performanceRun,
-            'Audio unavailable'
-        );
+// Wait for the browser to load available voices
+function waitForEnglishVoice() {
+    const voice = selectEnglishVoice();
 
-        return;
+    if (voice) {
+        return Promise.resolve(voice);
     }
 
-    window.speechSynthesis.cancel();
+    return new Promise(resolve => {
+        const synthesis = window.speechSynthesis;
 
-    // Convert mathematical operators into spoken English
-    const spokenText = String(text)
-        .replace(/(\d)\s*[−–-]\s*(?=\d)/g, '$1 minus ')
+        function finish(selectedVoice) {
+            clearTimeout(timer);
+
+            synthesis.removeEventListener(
+                'voiceschanged',
+                checkVoices
+            );
+
+            resolve(selectedVoice);
+        }
+
+        function checkVoices() {
+            const selectedVoice = selectEnglishVoice();
+
+            if (selectedVoice) {
+                finish(selectedVoice);
+            }
+        }
+
+        const timer = setTimeout(() => {
+            finish(selectEnglishVoice());
+        }, 1500);
+
+        synthesis.addEventListener(
+            'voiceschanged',
+            checkVoices
+        );
+
+        checkVoices();
+    });
+}
+
+// Convert visual symbols into spoken English
+function normalizeSpeechText(text) {
+    return String(text)
         .replace(/\+/g, ' plus ')
+        .replace(/[−–-]/g, ' minus ')
         .replace(/=/g, ' equals ')
         .replace(/×/g, ' times ')
         .replace(/÷/g, ' divided by ')
+        .replace(/[●○]/g, ' circle ')
+        .replace(/[■□]/g, ' square ')
+        .replace(/[▲△]/g, ' triangle ')
+        .replace(/🔴/g, ' red circle ')
+        .replace(/🔵/g, ' blue circle ')
+        .replace(/🟡/g, ' yellow circle ')
+        .replace(/🍎/g, ' apple ')
         .replace(/\s+/g, ' ')
         .trim();
+}
 
-    const speech =
-        new SpeechSynthesisUtterance(spokenText);
+// Cancel speech and invalidate any pending voice request
+let speechRequestId = 0;
 
-    const preferredVoice =
-        selectEnglishVoice();
+function stopSpeech() {
+    speechRequestId++;
 
-    if (preferredVoice) {
-        speech.voice = preferredVoice;
-        speech.lang = preferredVoice.lang;
-    } else {
-        speech.lang = 'en-US';
+    if (speechAvailable) {
+        window.speechSynthesis.cancel();
+    }
+}
+
+// Play question text and audio feedback
+async function speakText(text, performanceRun = null) {
+    if (!speechAvailable || !text) {
+        markAudioUnavailable(performanceRun, 'Audio unavailable');
+        return;
     }
 
-    speech.rate = 0.85;
-    speech.pitch = 1;
-    speech.volume = 0.65;
+    try {
+        stopSpeech();
 
-    speech.onstart = () => {
-        markAudioStarted(performanceRun);
+        const requestId = speechRequestId;
 
-        audioStatus.textContent =
-            'Playing audio...';
-    };
+        const preferredVoice =
+            selectEnglishVoice() || await waitForEnglishVoice();
 
-    speech.onend = () => {
-        audioStatus.textContent = '';
-    };
+        if (requestId !== speechRequestId) {
+            markAudioUnavailable(performanceRun, 'Audio canceled');
+            return;
+        }
 
-    speech.onerror = event => {
-        markAudioUnavailable(
-            performanceRun,
-            'Audio start failed'
+        if (!preferredVoice) {
+            audioStatus.textContent =
+                'English audio is unavailable. Please try again.';
+
+            markAudioUnavailable(performanceRun, 'Audio unavailable');
+            return;
+        }
+
+        const speech = new SpeechSynthesisUtterance(
+            normalizeSpeechText(text)
         );
 
-        if (
-            event.error !== 'canceled' &&
-            event.error !== 'interrupted'
-        ) {
-            audioStatus.textContent =
-                'Unable to play audio. You can read the question.';
-        }
-    };
+        speech.voice = preferredVoice;
+        speech.lang = preferredVoice.lang;
+        speech.rate = 0.85;
+        speech.pitch = 1;
+        speech.volume = 0.65;
 
-    window.speechSynthesis.speak(speech);
+        speech.onstart = () => {
+            if (requestId !== speechRequestId) return;
+
+            markAudioStarted(performanceRun);
+            audioStatus.textContent = 'Playing audio...';
+        };
+
+        speech.onend = () => {
+            if (requestId === speechRequestId) {
+                audioStatus.textContent = '';
+            }
+        };
+
+        speech.onerror = event => {
+            markAudioUnavailable(performanceRun, 'Audio start failed');
+
+            if (
+                requestId === speechRequestId &&
+                event.error !== 'canceled' &&
+                event.error !== 'interrupted'
+            ) {
+                audioStatus.textContent =
+                    'Unable to play audio. You can read the question.';
+            }
+        };
+
+        window.speechSynthesis.speak(speech);
+
+    } catch (error) {
+        markAudioUnavailable(performanceRun, 'Audio start failed');
+
+        audioStatus.textContent =
+            'Unable to play audio. You can read the question.';
+    }
 }
 
 // Create a coloured tile
@@ -937,7 +1028,7 @@ function finishActivity() {
     }
 
     if (speechAvailable) {
-        window.speechSynthesis.cancel();
+        stopSpeech();
     }
 
     resetPerformanceMonitor();
@@ -987,7 +1078,7 @@ nextButton.addEventListener('click', () => {
     }
 
     if (speechAvailable) {
-        window.speechSynthesis.cancel();
+        stopSpeech();
     }
 
     if (
@@ -1144,7 +1235,7 @@ window.addEventListener('pagehide', () => {
     resetPerformanceMonitor();
 
     if (speechAvailable) {
-        window.speechSynthesis.cancel();
+        stopSpeech();
     }
 });
 
