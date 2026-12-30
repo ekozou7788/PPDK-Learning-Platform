@@ -78,3 +78,155 @@ VALUES
     (18, 6, 'Car', TRUE);
 
 COMMIT;
+
+-- Additional learning activities
+
+USE ppdk_learning;
+
+START TRANSACTION;
+
+-- Add Basic Subtraction
+INSERT INTO activities (
+    title,
+    description,
+    category,
+    difficulty,
+    is_active
+)
+SELECT
+    'Basic Subtraction',
+    'Practice simple subtraction.',
+    'numeracy',
+    'easy',
+    TRUE
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM activities
+    WHERE title = 'Basic Subtraction'
+);
+
+-- Add Shape Recognition
+INSERT INTO activities (
+    title,
+    description,
+    category,
+    difficulty,
+    is_active
+)
+SELECT
+    'Shape Recognition',
+    'Recognise simple shapes.',
+    'cognitive',
+    'easy',
+    TRUE
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM activities
+    WHERE title = 'Shape Recognition'
+);
+
+-- Add questions
+INSERT INTO questions (
+    activity_id,
+    question_text,
+    display_order
+)
+SELECT
+    a.activity_id,
+    q.question_text,
+    q.display_order
+FROM activities a
+         JOIN (
+    SELECT
+        'Basic Subtraction' AS activity_title,
+        'What is 3 - 1?' AS question_text,
+        1 AS display_order
+
+    UNION ALL
+
+    SELECT 'Basic Subtraction',
+           'What is 4 - 1?', 2
+
+    UNION ALL
+
+    SELECT 'Basic Subtraction',
+           'What is 5 - 2?', 3
+
+    UNION ALL
+
+    SELECT 'Shape Recognition',
+           'Which shape has three sides?', 1
+
+    UNION ALL
+
+    SELECT 'Shape Recognition',
+           'Which shape has no corners?', 2
+
+    UNION ALL
+
+    SELECT 'Shape Recognition',
+           'Which shape has four equal sides?', 3
+
+) q ON a.title = q.activity_title
+
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM questions existing
+    WHERE existing.activity_id = a.activity_id
+      AND existing.display_order = q.display_order
+);
+
+-- Add answer options
+INSERT INTO answer_options (
+    question_id,
+    option_text,
+    is_correct
+)
+SELECT
+    q.question_id,
+    o.option_text,
+    o.is_correct
+FROM activities a
+         JOIN questions q
+              ON a.activity_id = q.activity_id
+         JOIN (
+    SELECT
+        'Basic Subtraction' AS activity_title,
+        1 AS question_order,
+        '1' AS option_text,
+        0 AS is_correct
+
+    UNION ALL SELECT 'Basic Subtraction', 1, '2', 1
+    UNION ALL SELECT 'Basic Subtraction', 1, '3', 0
+
+    UNION ALL SELECT 'Basic Subtraction', 2, '2', 0
+    UNION ALL SELECT 'Basic Subtraction', 2, '3', 1
+    UNION ALL SELECT 'Basic Subtraction', 2, '4', 0
+
+    UNION ALL SELECT 'Basic Subtraction', 3, '3', 1
+    UNION ALL SELECT 'Basic Subtraction', 3, '4', 0
+    UNION ALL SELECT 'Basic Subtraction', 3, '5', 0
+
+    UNION ALL SELECT 'Shape Recognition', 1, 'Circle', 0
+    UNION ALL SELECT 'Shape Recognition', 1, 'Square', 0
+    UNION ALL SELECT 'Shape Recognition', 1, 'Triangle', 1
+
+    UNION ALL SELECT 'Shape Recognition', 2, 'Circle', 1
+    UNION ALL SELECT 'Shape Recognition', 2, 'Square', 0
+    UNION ALL SELECT 'Shape Recognition', 2, 'Triangle', 0
+
+    UNION ALL SELECT 'Shape Recognition', 3, 'Circle', 0
+    UNION ALL SELECT 'Shape Recognition', 3, 'Square', 1
+    UNION ALL SELECT 'Shape Recognition', 3, 'Triangle', 0
+
+) o ON a.title = o.activity_title
+    AND q.display_order = o.question_order
+
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM answer_options existing
+    WHERE existing.question_id = q.question_id
+      AND existing.option_text = o.option_text
+);
+
+COMMIT;
