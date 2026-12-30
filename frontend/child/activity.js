@@ -88,8 +88,47 @@ if (!speechAvailable) {
 }
 
 // Read text aloud
+// Select a suitable English voice across different browsers
+function selectEnglishVoice() {
+    const voices = window.speechSynthesis.getVoices();
+
+    const englishVoices = voices.filter(voice =>
+        voice.lang.toLowerCase().startsWith('en')
+    );
+
+    const preferredVoices = [
+        'Samantha',
+        'Daniel',
+        'Karen',
+        'Google UK English Female',
+        'Google UK English Male',
+        'Google US English',
+        'Microsoft Zira',
+        'Microsoft David',
+        'Microsoft Aria',
+        'Microsoft Jenny'
+    ];
+
+    for (const name of preferredVoices) {
+        const voice = englishVoices.find(item =>
+            item.name.toLowerCase().startsWith(
+                name.toLowerCase()
+            )
+        );
+
+        if (voice) {
+            return voice;
+        }
+    }
+
+    // Fall back to the default English voice
+    return englishVoices.find(voice => voice.default) || null;
+}
+
+
+// Play question text and audio feedback
 function speakText(text) {
-    if (!speechAvailable) {
+    if (!speechAvailable || !text) {
         return;
     }
 
@@ -97,7 +136,15 @@ function speakText(text) {
 
     const speech = new SpeechSynthesisUtterance(text);
 
-    speech.lang = 'en';
+    const preferredVoice = selectEnglishVoice();
+
+    if (preferredVoice) {
+        speech.voice = preferredVoice;
+        speech.lang = preferredVoice.lang;
+    } else {
+        speech.lang = 'en-US';
+    }
+
     speech.rate = 0.85;
     speech.pitch = 1;
     speech.volume = 0.65;
